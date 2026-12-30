@@ -1,7 +1,7 @@
 {
   "name": "com.frz.figma2unity",
   "displayName": "Figma2Unity",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "license": "MIT",
   "unity": "2019.4",
   "description": "Import FigmaBridge v1 and legacy Figma packages into Unity UGUI. Build Prefabs, verify TMP fonts and review incremental updates with the optional Unity MCP service.",

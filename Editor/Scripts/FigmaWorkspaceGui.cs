@@ -54,8 +54,9 @@ namespace FigmaUiImporter.Editor
         {
             var r = GUILayoutUtility.GetRect(EditorStyles.boldLabel.CalcSize(new GUIContent(text)).x + 18, height, GUILayout.ExpandWidth(true));
             bool hover = r.Contains(Event.current.mousePosition) && GUI.enabled;
+            // 显式使用 Color，避免旧编译器在 Color32 与 Color 之间双向推断。
             EditorGUI.DrawRect(r, !GUI.enabled ? Color.Lerp(Surface, Muted, .25f) :
-                hover ? new Color32(5, 143, 127, 255) : Brand);
+                hover ? (Color)new Color32(5, 143, 127, 255) : Brand);
             Label(r, text, GUI.enabled ? Color.white : Muted, 12, true, true);
             if (GUI.enabled) EditorGUIUtility.AddCursorRect(r, MouseCursor.Link);
             return GUI.Button(r, GUIContent.none, Plain);

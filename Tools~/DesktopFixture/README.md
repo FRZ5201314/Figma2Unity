@@ -4,7 +4,7 @@
 
 1. 在 Figma Desktop 的 Drafts 新建空白 Design。导入本目录的[样例生成器](manifest.json)和独立 FigmaBridge 仓库执行 `node src/cli.js setup` 生成的 dist/manifest.json。
 2. 运行 `F2U Create Account Test Pages`。生成器加载 Inter Regular，检查文件只有一个空 Page，然后生成两页四个 360×640 Frame。若文件已有内容，请换一份空白稿。
-3. 在独立 Unity 工程安装Figma2Unity 0.8.0，创建 Canvas 并保存场景。示例使用 `Smoke:Canvas` 和空的 `Assets/A5Desktop`。按 [MCP 说明](../Figma2Unity.Mcp/README.md#setup) 配置客户端。在 FigmaBridge 本机终端执行 `node src/cli.js pair`，在插件中完成配对。确认连接的是这个草稿，再临时开启导出权限。
+3. 在独立 Unity 工程安装 Figma2Unity 0.8.1，创建 Canvas 并保存场景。示例使用 `Smoke:Canvas` 和空的 `Assets/A5Desktop`。按 [MCP 说明](../Figma2Unity.Mcp/README.md#setup) 配置客户端。在 FigmaBridge 本机终端执行 `node src/cli.js pair`，在插件中完成配对。确认连接的是这个草稿，再临时开启导出权限。
 4. 将下面的请求交给同时连接两个服务的客户端。替换工程绝对路径与场景名。完成后关闭导出权限。
 
 > 使用 $figma2unity 查看当前账号样例的全部页面，按分区、文案和缩略图选出正式账号流程，说明跳过原因。仅在工程 `<工程绝对路径>` 的 `Smoke:Canvas` 导入，每个界面一个 Prefab。输出目录为 Assets/A5Desktop，Prefab 放在其 Prefabs 子目录。用文字切图，参考图透明度为 0。确认来源后逐帧导出，整批预检全部通过再新建。禁止覆盖或忽略未保存场景。

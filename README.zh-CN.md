@@ -4,7 +4,17 @@
 
 把 Figma 画框导入 Unity，生成带有独立切图、文字和控件的 UGUI 层级或 Prefab。设计师用 FigmaBridge 导出一份 `.figdesign.json`，开发者拿到文件就能离线导入。手动流程无需 Token、Node.js 或 AI 客户端。
 
-**[下载 Unity 包 0.8.0](https://github.com/FRZ5201314/Figma2Unity/releases/download/v0.8.0/com.frz.figma2unity-0.8.0.tgz)**　·　[下载 Figma 插件 0.1.0](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip)　·　[获取进度面板样例](https://raw.githubusercontent.com/FRZ5201314/Figma2Unity/v0.8.0/Tools~/Contracts/progress.figdesign.json)
+## 通过 Git 安装
+
+安装 Git 并重启 Unity Hub 后，打开 **Window → Package Manager → + → Add package from git URL**，粘贴 Gitee 地址并点击 **Add**。
+
+```text
+https://gitee.com/furanzhang/figma2unity.git#v0.8.1
+```
+
+已有项目也可[修改清单中的同名依赖](docs/install-recovery.md)。安装后核对包名 `com.frz.figma2unity` 和版本 **0.8.1**。Unity 2019.4 请使用此补丁或更新的兼容版本。
+
+**[下载离线安装包 0.8.1](https://github.com/FRZ5201314/Figma2Unity/releases/download/v0.8.1/com.frz.figma2unity-0.8.1.tgz)**　·　[下载 Figma 插件 0.1.0](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip)　·　[获取进度面板样例](https://raw.githubusercontent.com/FRZ5201314/Figma2Unity/v0.8.1/Tools~/Contracts/progress.figdesign.json)
 
 ![FigmaBridge 检查画框、Figma2Unity 导入设计包，并在 Unity 中驱动进度条和百分比](docs/images/demo-zh.webp)
 
@@ -12,12 +22,12 @@
 
 ## 第一次导入
 
-1. **安装 Unity 包。** 打开 **Window → Package Manager → + → Add package from tarball**，选择下载的 `com.frz.figma2unity-0.8.0.tgz`。使用可编辑文字时，从 **Window → TextMeshPro** 导入 **TMP Essential Resources**。
+1. **准备文字资源。** 通过 Git 安装后，使用可编辑文字时从 **Window → TextMeshPro** 导入 **TMP Essential Resources**。离线安装可在 Package Manager 选择 **Add package from tarball**，指定 `com.frz.figma2unity-0.8.1.tgz`。
 2. **准备设计包。** 可以直接用上方样例。要导出自己的设计，请把 [FigmaBridge 插件](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip) 解压到固定目录，在 Figma Desktop 的 **Plugins → Development → Import plugin from manifest** 选择 `manifest.json`。选中一个画框，预检缺失字体与大图，再点击 **导出设计包**。
 3. **指定导入位置。** 在场景中新建或选定 Canvas，打开 **Tools → Figma2Unity**，切换到 **设计包**。设置目标 Canvas 和独立的输出目录，勾选 **保存为 Prefab**，首次导入保持覆盖关闭。
 4. **核对结果。** 选择 **验证字体和字形后转 TMP**，拖入一个 JSON 文件，核对预览后确认。使用样例时应看到一个进度条、一个按钮和三层 TMP 文字。示例的版本号使用故意缺失的字体，因此保留 PNG。
 
-![0.8.0 设计包窗口，左侧选择文件，右侧设置 Canvas、字体和 Prefab](docs/images/editor-view.webp)
+![0.8 设计包窗口，左侧选择文件，右侧设置 Canvas、字体和 Prefab](docs/images/editor-view.webp)
 
 已有完整设计包时，安装 Unity 包后可跳到第 3 步。旧 `.figma2unity.json` v1/v2 仍可使用。收到 `.figdelta.json` 时，先按 [FigmaBridge 交付指南](https://github.com/FRZ5201314/FigmaBridge/blob/v0.1.0/README.zh-CN.md) 用生成增量时的原始基线还原完整包。
 
@@ -47,10 +57,10 @@ bindings.SetProgress("progress", 0.75f);
 
 ## 源码安装与 AI 工作流
 
-源码安装可在 Package Manager 选择 **Add package from disk** 并指定仓库根目录的 `package.json`。使用 Git URL 时可固定到 [GitHub](https://github.com/FRZ5201314/Figma2Unity/releases/tag/v0.8.0) 或 [Gitee](https://gitee.com/furanzhang/figma2unity) 的版本标签。
+本地源码可用 **Add package from disk** 指向仓库根目录的 `package.json`。如需 GitHub 源，可用以下地址安装同一版本。
 
 ```text
-https://github.com/FRZ5201314/Figma2Unity.git#v0.8.0
+https://github.com/FRZ5201314/Figma2Unity.git#v0.8.1
 ```
 
 需要批量导入或像素对比时，安装 Node.js 20+，在 **Tools → Figma2Unity AI Bridge** 启动 [Unity MCP 0.5.0](Tools~/Figma2Unity.Mcp/README.md)。设计端服务使用 45814，Unity 端使用 45813。只读预检无需开启编辑。由 AI 导出时，仅为已确认的画框临时开启导出权限，结束后关闭。
@@ -240,7 +250,7 @@ EditMode 测试位于 `Tests/Editor`，在 Unity 中通过 `Window / General / T
 
 覆盖范围包括：路径/manifest、切图策略、`clipsContent`、诊断报告、离线包校验、重复导入保护、字体映射与 TMP 行距/字距、TMP ↔ PNG 转换。
 
-已在 Windows 内置渲染管线下验证 Unity 2021.3.40f1 和 2022.3.62f1。包清单保留 2019.4 最低版本声明，该版本仍需单独回归。
+已在 Windows 内置渲染管线下验证 Unity 2021.3.40f1 和 2022.3.62f1。Unity 2019.4.40f1 已验证包解析和编译，尚未完成该版本的全量功能回归。
 
 ## 文档
 

@@ -1,10 +1,30 @@
 # Figma2Unity 安装与版本恢复
 
-Figma2Unity 0.8.0 包含 Unity 导入器和可选的 Unity MCP 0.5.0。设计端使用 [FigmaBridge 0.1.0](https://github.com/FRZ5201314/FigmaBridge)。完整 v1 设计包可以离线交接。
+Figma2Unity 0.8.1 包含 Unity 导入器和可选的 Unity MCP 0.5.0。设计端使用 [FigmaBridge 0.1.0](https://github.com/FRZ5201314/FigmaBridge)。完整 v1 设计包可以离线交接。
 
-## 安装与首次确认
+## 用 Git 安装或升级
 
-1. 在独立工程的 Package Manager 中选择 **Add package from tarball**，指定 `com.frz.figma2unity-0.8.0.tgz`。也可以通过 **Add package from disk** 选择源码根目录的 `package.json`。核对 `Packages/packages-lock.json` 中的来源和 Package Manager 中的版本。使用 TMP 文字前请导入 TMP Essential Resources。
+安装 Git 后重启 Unity Hub 与编辑器。打开 **Window → Package Manager → + → Add package from git URL**，粘贴以下完整地址。
+
+```text
+https://gitee.com/furanzhang/figma2unity.git#v0.8.1
+```
+
+已有本地依赖时，也可直接替换 `Packages/manifest.json` 的 `dependencies` 对象中同名条目的值。保留其余包和 JSON 逗号，避免重复声明。
+
+```json
+{
+  "dependencies": {
+    "com.frz.figma2unity": "https://gitee.com/furanzhang/figma2unity.git#v0.8.1"
+  }
+}
+```
+
+若使用 GitHub，可改为 `https://github.com/FRZ5201314/Figma2Unity.git#v0.8.1`。如果工程内嵌了同名包，需先检查并处理其中的本地改动。等待 Unity 解析后，核对 Package Manager 的版本、菜单 **Tools → Figma2Unity** 和 `Packages/packages-lock.json` 中的 `source` 为 `git`。项目已跟踪锁文件时，将锁文件与清单一起提交。固定标签不会随主分支前进，升级时显式更换标签。
+
+## 其他安装方式与首次确认
+
+1. 在独立工程的 Package Manager 中选择 **Add package from tarball**，指定 `com.frz.figma2unity-0.8.1.tgz`。也可以通过 **Add package from disk** 选择源码根目录的 `package.json`。核对 `Packages/packages-lock.json` 中的来源和 Package Manager 中的版本。使用 TMP 文字前请导入 TMP Essential Resources。
 2. 从设计包入口选择本仓库的 `Tools~/Contracts/sample.figdesign.json`，在独立输出目录试导入。按实际 Prefab 检查层级和缺失引用。真稿先核对字体映射、画框参考图、切图和目标路径。未匹配字体在 Verified 模式下可保留为切图。
 3. 需要 AI 时安装 Node.js 20+，在 Tools / Figma2Unity AI Bridge 安装、启动服务并获取客户端配置。Unity 默认使用 45813。FigmaBridge 使用 45814，需在设计端单独安装和配对。无需将凭据发给智能体。
 4. 从 MCP 用 `figma2unity_status` 核对工程，再用 `figma2unity_list_unity_targets` 选择目标。用 `figma2unity_import_packages` 先预检。只交付 Prefab 时使用 `@prefab-only`，核准后才写入。再次导入同一来源应显示 `unchanged`。有本地冲突时先检查具体属性和已有引用。
@@ -42,7 +62,7 @@ npm test
 | FigmaBridge 0.1.0 | 完整 v1 设计包。旧版 .figma2unity.json 仍可直接导入 |
 | Node.js 20+ | 可选 Unity MCP 服务。Windows 回归环境使用 Node.js 24.15.0 |
 
-包清单保留 2019.4 最低版本声明，本轮未在 2019.4 上完成回归。请在目标渲染管线、业务字体、设备和实际页面上分别验收。回退后发现缺脚本时避免保存受影响的 Prefab。
+Unity 2019.4.40f1 已验证包解析和编译，尚未完成该版本的全量功能回归。请在目标渲染管线、业务字体、设备和实际页面上分别验收。回退后发现缺脚本时避免保存受影响的 Prefab。
 
 ## 0.5 服务的批次恢复
 

@@ -4,7 +4,17 @@
 
 Turn a Figma frame into a Unity UGUI hierarchy or Prefab with separate images, text and controls. A designer exports one `.figdesign.json` file with FigmaBridge. A developer can then import it offline without a token, Node.js or an AI client.
 
-**[Download the Unity package 0.8.0](https://github.com/FRZ5201314/Figma2Unity/releases/download/v0.8.0/com.frz.figma2unity-0.8.0.tgz)** · [Figma plugin 0.1.0](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip) · [Download the sample](https://raw.githubusercontent.com/FRZ5201314/Figma2Unity/v0.8.0/Tools~/Contracts/progress.figdesign.json)
+## Install from Git
+
+Install Git and restart Unity Hub. In **Window → Package Manager → + → Add package from git URL**, paste the Gitee URL and click **Add**.
+
+```text
+https://gitee.com/furanzhang/figma2unity.git#v0.8.1
+```
+
+For an existing project, replace only the `com.frz.figma2unity` value under `dependencies` in `Packages/manifest.json`. Check that Unity resolves **0.8.1**. Unity 2019.4 users should use this patch or a later compatible version.
+
+**[Offline tarball 0.8.1](https://github.com/FRZ5201314/Figma2Unity/releases/download/v0.8.1/com.frz.figma2unity-0.8.1.tgz)** · [Figma plugin 0.1.0](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip) · [Download the sample](https://raw.githubusercontent.com/FRZ5201314/Figma2Unity/v0.8.1/Tools~/Contracts/progress.figdesign.json)
 
 ![Check the frame in FigmaBridge, import the package in Unity and drive the progress bar and percentage together](docs/images/demo.webp)
 
@@ -12,12 +22,12 @@ This walkthrough uses the [public download panel](Tools~/Contracts/progress.figd
 
 ## Your first import
 
-1. **Install the package.** Open **Window → Package Manager → + → Add package from tarball** and select `com.frz.figma2unity-0.8.0.tgz`. For editable text, use **Window → TextMeshPro → Import TMP Essential Resources**.
+1. **Prepare text resources.** After the Git install, use **Window → TextMeshPro → Import TMP Essential Resources** for editable text. For offline installation, use **Add package from tarball** in Package Manager with `com.frz.figma2unity-0.8.1.tgz`.
 2. **Get a design file.** Use the sample above or extract the [FigmaBridge plugin](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip) to a permanent folder. In Figma Desktop, choose **Plugins → Development → Import plugin from manifest** and select `manifest.json`. Select a frame, check missing fonts and large slices, then choose **Export design package**.
 3. **Set the destination.** Create or choose a Canvas. Open **Tools → Figma2Unity**, select **Design package**, set the Canvas and a new output folder, then enable **Save as Prefab**. Leave overwrite off.
 4. **Check the result.** Choose **Verified fonts and glyphs**, drop one JSON file into the window and review the settings before confirming. With TMP Essentials installed, the sample produces one slider, one button and three TMP labels. Its version label intentionally uses an unavailable font and stays a PNG.
 
-![The 0.8.0 importer with package actions on the left and Canvas, text and Prefab options on the right](docs/images/editor-view-en.webp)
+![The 0.8 importer with package actions on the left and Canvas, text and Prefab options on the right](docs/images/editor-view-en.webp)
 
 Already have a package? After installation, skip to step 3. Legacy `.figma2unity.json` v1 and v2 files still work. For a `.figdelta.json` file, first [restore the full package](https://github.com/FRZ5201314/FigmaBridge/blob/v0.1.0/README.md#compare-and-transfer-revisions) using its exact baseline.
 
@@ -47,10 +57,10 @@ bindings.SetProgress("progress", 0.75f);
 
 ## Source installation and optional AI tools
 
-For a local checkout, use **Add package from disk** with the root `package.json`. For Git installs, pin a release tag on [GitHub](https://github.com/FRZ5201314/Figma2Unity/releases/tag/v0.8.0) or [Gitee](https://gitee.com/furanzhang/figma2unity).
+For a local checkout, select the root `package.json` with **Add package from disk**. To install the same tag from GitHub, use the following Git URL.
 
 ```text
-https://github.com/FRZ5201314/Figma2Unity.git#v0.8.0
+https://github.com/FRZ5201314/Figma2Unity.git#v0.8.1
 ```
 
 For batch imports or visual comparison, install Node.js 20+ and start [Unity MCP 0.5.0](Tools~/Figma2Unity.Mcp/README.md) under **Tools → Figma2Unity AI Bridge**. FigmaBridge uses port 45814, Unity uses 45813. Leave editing off for read-only checks. Enable AI export only for an approved export and switch it off afterwards.
@@ -172,7 +182,7 @@ EditMode tests live in `Tests/Editor` and run from `Window / General / Test Runn
 
 Coverage includes paths/manifests, slicing strategies, `clipsContent`, diagnostics, offline package validation, re-import protection, font mapping, TMP line/character spacing, and TMP ↔ PNG conversion.
 
-Tested with the built-in pipeline on Windows in Unity 2021.3.40f1 and 2022.3.62f1. Unity 2019.4 remains the declared minimum and needs separate regression testing.
+Tested with the built-in pipeline on Windows in Unity 2021.3.40f1 and 2022.3.62f1. Unity 2019.4.40f1 passed package resolution and compilation checks. Full functional regression on that editor remains pending.
 
 ## Documentation
 

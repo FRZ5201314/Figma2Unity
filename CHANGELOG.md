@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- Restore Unity 2019.4 compilation by making the shared texture type and the editor button color explicit. The package ID, asset GUIDs, design format and Unity MCP 0.5.0 remain unchanged.
+- Unity 2019.4 兼容修复。显式指定合成纹理和编辑器按钮颜色的类型，解决 CS0173 与 CS0172 编译错误。包名、资源 GUID、设计协议与 Unity MCP 0.5.0 保持不变。
+- [Git installation and upgrades / Git 安装与升级](docs/install-recovery.md)
+
 ## 0.8.0
 
 ### Import and update

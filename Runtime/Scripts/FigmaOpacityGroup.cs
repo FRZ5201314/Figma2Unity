@@ -113,7 +113,8 @@ namespace FigmaUiImporter
         }
 
         /// <summary>使用正常 UI 材质绘制合成结果，保留父级裁剪和透明度。</summary>
-        public override Texture mainTexture => output ? output : Texture2D.whiteTexture;
+        // Unity 2019 的编译器无法从返回值推断两个纹理分支的公共类型。
+        public override Texture mainTexture => output ? (Texture)output : Texture2D.whiteTexture;
 
         protected override void OnEnable()
         {
