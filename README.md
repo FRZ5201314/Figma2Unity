@@ -1,57 +1,66 @@
-[中文](README.zh-CN.md) | English
+# Figma2Unity
 
-# 🚀 Figma2Unity
+**English** · [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Installation and rollback](docs/install-recovery.md)
 
-Import Figma frames into a Unity Canvas with reference images, sliced sprites, TextMeshPro text, font mapping, manifests, and prefabs.
+Turn a Figma frame into a Unity UGUI hierarchy or Prefab with separate images, text and controls. A designer exports one `.figdesign.json` file with FigmaBridge. A developer can then import it offline without a token, Node.js or an AI client.
 
-> Figma2Unity 0.8.0 · Unity MCP 0.5.0 · FigmaBridge 0.1.0 · UGUI and TextMeshPro
+**[Download the Unity package 0.8.0](https://github.com/FRZ5201314/Figma2Unity/releases/download/v0.8.0/com.frz.figma2unity-0.8.0.tgz)** · [Figma plugin 0.1.0](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip) · [Download the sample](https://raw.githubusercontent.com/FRZ5201314/Figma2Unity/v0.8.0/Tools~/Contracts/progress.figdesign.json)
 
-Import a complete design package offline or use the optional MCP service for preflight, Prefab updates and visual comparison. Try `Tools~/Contracts/progress.figdesign.json` with TMP Essentials and Verified mode. Read [import recovery](Tools~/Figma2Unity.Mcp/README.md#recover-an-interrupted-import) before retrying a batch.
+![Check the frame in FigmaBridge, import the package in Unity and drive the progress bar and percentage together](docs/images/demo.webp)
 
-In Unity 2021.1 and later, new imports can use `FigmaFrameImage` (an `Image` subclass) for a plain background that exactly fills a clipped frame. This avoids fading its edges twice. Moving past a viewport, using soft edges or adding a shadow restores normal UGUI clipping. Incremental updates keep existing components. To compare the result, import a fresh export into a separate folder. When rolling back to a package without this script, restore the matching Prefabs and scenes as well.
+This walkthrough uses the [public download panel](Tools~/Contracts/progress.figdesign.json). The released plugin UI displays a simulated selection. The importer and the 25% to 100% progress sequence were captured in Unity 2022.3.
 
-## ✨ Features
+## Your first import
 
-- ⭐ **Two import paths**: Figma plugin offline package (recommended) / Figma REST API
-- 🖼️ **Visual fidelity**: full reference image + pixel-calibrated slices, clipping based on `clipsContent`
-- 🔤 **Text** supports TMP, Image, Smart and Verified modes with PNG fallback.
-- 🅰️ **Font mapping**: one project-wide TMP mapping asset with auto-discovery
-- 🌐 **Bilingual UI**: English by default; switch the editor and Figma plugin to Chinese with one click
-- 📄 **Reproducible**: `manifest.json`, `diagnostics.json`, offline rebuilds, Prefab output
-- 🖼️ **Textures**: automatic `maxTextureSize`, compressed or uncompressed imports
-- 🛡️ **Safe re-imports**: existing output folders are protected unless overwrite is enabled
-- 🤖 **Optional AI Bridge**: FigmaBridge reads and exports designs. The Unity MCP handles preflight, import, synchronization and visual review.
+1. **Install the package.** Open **Window → Package Manager → + → Add package from tarball** and select `com.frz.figma2unity-0.8.0.tgz`. For editable text, use **Window → TextMeshPro → Import TMP Essential Resources**.
+2. **Get a design file.** Use the sample above or extract the [FigmaBridge plugin](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip) to a permanent folder. In Figma Desktop, choose **Plugins → Development → Import plugin from manifest** and select `manifest.json`. Select a frame, check missing fonts and large slices, then choose **Export design package**.
+3. **Set the destination.** Create or choose a Canvas. Open **Tools → Figma2Unity**, select **Design package**, set the Canvas and a new output folder, then enable **Save as Prefab**. Leave overwrite off.
+4. **Check the result.** Choose **Verified fonts and glyphs**, drop one JSON file into the window and review the settings before confirming. With TMP Essentials installed, the sample produces one slider, one button and three TMP labels. Its version label intentionally uses an unavailable font and stays a PNG.
 
-## 👀 Preview
+![The 0.8.0 importer with package actions on the left and Canvas, text and Prefab options on the right](docs/images/editor-view-en.webp)
 
-The images show an earlier layout. Version 0.8.0 has Design package, REST API, History and Fonts tabs.
+Already have a package? After installation, skip to step 3. Legacy `.figma2unity.json` v1 and v2 files still work. For a `.figdelta.json` file, first [restore the full package](https://github.com/FRZ5201314/FigmaBridge/blob/v0.1.0/README.md#compare-and-transfer-revisions) using its exact baseline.
 
-![Figma2Unity editor window](docs/images/editor-view-en.webp)
+## Choose how to import
 
-![Offline import demo](docs/images/demo.webp)
+| Goal | Settings and checks |
+| --- | --- |
+| Keep the original appearance | Choose **Capture in context** in FigmaBridge, then **Apply static settings** in Unity. Text remains in PNGs and reference alpha is zero. |
+| Edit copy | Map your TMP assets under **Fonts**. Verify glyphs and inspect `diagnostics.json` for fallback reasons. |
+| Connect application code | For a package with a control recipe, access components by key through `FigmaScreenBindings`. Attach your own button handlers. |
+| Update safely | **History** rebuilds a screen from its manifest. Preflight managed Prefab updates and check manual edits, references and conflicts before writing. |
 
-## 📦 Installation
+<details>
+<summary>See font mapping and the sample progress binding</summary>
 
-### Unity package
+![Map a font family, style and weight to a TMP asset](docs/images/editor-view-2-en.webp)
 
-1. Open **Window → Package Manager → + → Add package from tarball** and select `com.frz.figma2unity-0.8.0.tgz`. For a source checkout, use **Add package from disk** and select the root `package.json`.
-2. Verify that Package Manager shows `com.frz.figma2unity` version 0.8.0. Import TMP Essential Resources to enable editable text. Test in a separate output folder first.
-3. When installing from [GitHub](https://github.com/FRZ5201314/Figma2Unity) or [Gitee](https://gitee.com/furanzhang/figma2unity), pin a published tag or commit. The previous v0.7.17 release predates the split workflow.
+Get the bindings on the instantiated sample root. The percentage label follows the slider automatically.
 
-### FigmaBridge
+```csharp
+// root is the instantiated sample object.
+var bindings = root.GetComponent<FigmaUiImporter.FigmaScreenBindings>();
+bindings.SetProgress("progress", 0.75f);
+```
 
-Extract `FigmaBridge-Plugin-v0.1.0.zip` into a stable folder. In Figma Desktop choose **Plugins → Development → Import plugin from manifest** and select the extracted `manifest.json`. For AI access, install the [FigmaBridge service](https://github.com/FRZ5201314/FigmaBridge) separately. Manual export and offline import work without MCP. Legacy .figma2unity.json files remain supported.
+</details>
 
-If you received a `.figdelta.json` file, keep the original baseline package. Run `node src/cli.js restore base.figdesign.json change.figdelta.json restored.figdesign.json` in FigmaBridge. Import the restored v1 package in Unity. Review local conflicts and any proposed layer removals before applying the update.
+## Source installation and optional AI tools
 
-## ⚡ Quick Start
+For a local checkout, use **Add package from disk** with the root `package.json`. For Git installs, pin a release tag on [GitHub](https://github.com/FRZ5201314/Figma2Unity/releases/tag/v0.8.0) or [Gitee](https://gitee.com/furanzhang/figma2unity).
 
-> The offline package is recommended: no Figma token, no REST quota, and imports are easy to archive and reproduce.
+```text
+https://github.com/FRZ5201314/Figma2Unity.git#v0.8.0
+```
 
-1. In Figma, select a Frame / Component / Instance.
-2. Run FigmaBridge and export a .figdesign.json file.
-3. In Unity, open `Tools/Figma2Unity` and configure the output folder, target Canvas, and import options.
-4. On **Design package**, drop a single .figdesign.json or .figma2unity.json file or click **Choose design package**. Check the target Canvas, output and overwrite settings before confirming.
+For batch imports or visual comparison, install Node.js 20+ and start [Unity MCP 0.5.0](Tools~/Figma2Unity.Mcp/README.md) under **Tools → Figma2Unity AI Bridge**. FigmaBridge uses port 45814, Unity uses 45813. Leave editing off for read-only checks. Enable AI export only for an approved export and switch it off afterwards.
+
+1. Confirm the project with `figma2unity_status` and `figma2unity_list_unity_targets`. For assets only, use the returned `prefabOnlyTarget` with `savePrefab` enabled.
+2. Pass the complete file paths to `figma2unity_import_packages`. Review destinations and conflicts with `dryRun=true` before applying.
+3. Check missing assets with `figma2unity_get_diagnostics`. For a black and white background comparison, include a 1× frame reference at export and run `figma2unity_compare_screens` after import. The progress sample omits the reference.
+
+<details>
+<summary>Rendering and layout, including backdrops, URP, nested groups and output files</summary>
 
 For static artwork, choose **Capture in context** in FigmaBridge, then **Apply static settings** in Unity before importing. The preset keeps text as PNGs, uses uncompressed textures, disables image raycasts and extra blur, and sets reference alpha to zero. The output, Prefab and overwrite options stay unchanged. Eligible flat image stacks use group opacity. Controls, editable text and nested layouts retain normal UGUI blending.
 
@@ -75,20 +84,14 @@ Each group permits 4,194,304 pixels and each tree permits 16,777,216 pixels of c
 
 The REST API tab has its own scale and slicing settings. History rebuilds previous imports and Fonts manages project mappings. The header opens AI Bridge. Narrow windows switch to a scrollable column.
 
-Output:
+See `manifest.json`, `diagnostics.json` and the optional reference image under the output folder. New packages can reuse slices in `Shared`. Keep the manifest, sync records and .meta files together. Use the paths in the manifest.
 
-```text
-Assets/FigmaImports/{fileKey}/{nodeId}/
-├── reference.png
-├── manifest.json
-├── diagnostics.json
-└── layers/*.png
+In Unity 2021.1 and later, new imports can use `FigmaFrameImage` (an `Image` subclass) for a plain background that exactly fills a clipped frame. This avoids fading its edges twice. Moving past a viewport, using soft edges or adding a shadow restores normal UGUI clipping. Incremental updates keep existing components. To compare the result, import a fresh export into a separate folder. When rolling back to a package without this script, restore the matching Prefabs and scenes as well.
 
-Canvas
-└── FigmaImport_[Name]_[NodeId]
-    ├── Reference/DesignReference
-    └── Layers/[LayerName]
-```
+</details>
+
+<details>
+<summary>AI setup, shared assets, incremental updates and the REST API</summary>
 
 ### AI Bridge (optional)
 
@@ -128,14 +131,14 @@ Local cache is used by default; click `强制重新加载` ("Force Reload") for 
 
 > ⚠️ The REST image endpoint cannot hide exported descendants, so parent and child slices may overdraw. Use the offline package when this matters.
 
-## 🎛 Key Options
+### Key Options
 
 | Option | Default | Alternatives |
 | --- | --- | --- |
 | Slice mode | ExportSettings + auto fill | Marked nodes only / auto-visible / reference only |
 | Container strategy | Auto | Strict ExportSettings / force expand |
-| Text mode | Smart | TextMeshPro / Image |
-| Prefab | Off | Save to `Assets/FigmaImports/Prefabs` as `FigmaImport_[Name]_[NodeId].prefab` |
+| Text mode | Smart | Verified fonts and glyphs / TextMeshPro / Image |
+| Prefab | Off | Scene imports use the `FigmaImport_` prefix. New Prefab-only imports use `UI_` unless a legacy path exists. |
 | Overwrite scene root / Prefab | Off | When off, imports stop if the output folder already has content |
 
 - **Font mapping**: `Assets/FigmaImports/FigmaFontMapping.asset`. Matching order: PostScript name → family + style → family + weight range → family.
@@ -144,7 +147,9 @@ Local cache is used by default; click `强制重新加载` ("Force Reload") for 
 - **Diagnostics**: every import writes `diagnostics.json`; REST overdraw risks are recorded in `warnings`.
 - **Reference image**: recommended for slice size and position calibration; without it, PNG sizes are used as-is.
 
-## ⚠️ Known Limitations
+</details>
+
+## Known Limitations
 
 - REST parent/child slices may overdraw; prefer the Figma plugin offline package.
 - Rotation, masks, group opacity and blending depend on the export strategy and rendering pipeline. Check results on the target device.
@@ -152,16 +157,16 @@ Local cache is used by default; click `强制重新加载` ("Force Reload") for 
 - Figma Auto Layout is not converted to Unity LayoutGroup, and nine-slice sprites are not generated automatically.
 - Pages can be large; prefer importing a specific Frame.
 
-## 📌 Notes
+## Notes
 
 - Tokens are stored in `EditorPrefs`; on 429, wait for quota or use the offline package.
-- For SSL certificate errors, temporarily enable **Ignore SSL certificate errors** in the window; trusted networks only.
+- For certificate errors, check your system clock, certificate chain and proxy settings or use an offline package.
 - File cache lives in `Library/FigmaUiImporterCache` and is not version-controlled.
 - Overwrite keeps older PNGs. Preview shared cleanup separately and review any manual exports independently.
 - Re-importing the same folder requires overwrite enabled or a different output folder.
 - `maxTextureSize` is capped at `8192`; for very large frames, export only the reference image or marked nodes first.
 
-## 🧪 Development
+## Development
 
 EditMode tests live in `Tests/Editor` and run from `Window / General / Test Runner`.
 
@@ -169,11 +174,11 @@ Coverage includes paths/manifests, slicing strategies, `clipsContent`, diagnosti
 
 Tested with the built-in pipeline on Windows in Unity 2021.3.40f1 and 2022.3.62f1. Unity 2019.4 remains the declared minimum and needs separate regression testing.
 
-## 📚 Documentation
+## Documentation
 
 - [Installation and rollback](docs/install-recovery.md) · [Design package v1](docs/protocol.md) (Chinese)
 - [Unity MCP](Tools~/Figma2Unity.Mcp/README.md) · [Changelog](CHANGELOG.md)
 
-## 📜 License
+## License
 
 MIT License © 2026 FRZ

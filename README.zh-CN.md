@@ -1,59 +1,66 @@
-**中文** | [English](README.md)
+# Figma2Unity
 
-# 🚀 Figma2Unity
+[English](README.md) · **简体中文** · [更新记录](CHANGELOG.md) · [安装、升级和回退](docs/install-recovery.md)
 
-一键还原 Figma 设计到 Unity Canvas：参考图、切图、TextMeshPro、字体映射、Manifest 和 Prefab。
+把 Figma 画框导入 Unity，生成带有独立切图、文字和控件的 UGUI 层级或 Prefab。设计师用 FigmaBridge 导出一份 `.figdesign.json`，开发者拿到文件就能离线导入。手动流程无需 Token、Node.js 或 AI 客户端。
 
-> Figma2Unity 0.8.0 · Unity MCP 0.5.0 · FigmaBridge 0.1.0 · 依赖 UGUI 和 TextMeshPro
+**[下载 Unity 包 0.8.0](https://github.com/FRZ5201314/Figma2Unity/releases/download/v0.8.0/com.frz.figma2unity-0.8.0.tgz)**　·　[下载 Figma 插件 0.1.0](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip)　·　[获取进度面板样例](https://raw.githubusercontent.com/FRZ5201314/Figma2Unity/v0.8.0/Tools~/Contracts/progress.figdesign.json)
 
-完整设计包可离线导入。需要预检、增量同步和截图比对时，可使用 Unity MCP。安装 TMP Essentials 后，可用 `Tools~/Contracts/progress.figdesign.json` 和 Verified 模式测试字体、进度条和按钮。批次中断时先查看[任务恢复说明](docs/install-recovery.md)。
+![FigmaBridge 检查画框、Figma2Unity 导入设计包，并在 Unity 中驱动进度条和百分比](docs/images/demo-zh.webp)
 
-Unity 2021.1 及以上新建 UI 时，带裁剪的画框如有与画框等大的普通底图，会使用 `FigmaFrameImage`（继承 `Image`）避免边缘重复淡化。底图超出视口、启用软边或加上阴影时仍按 UGUI 裁剪。已有 Prefab 的增量更新保留原组件。如需比较效果，先在独立目录用新版导出包重新生成。回退到缺少该脚本的包之前，请一并还原相匹配的 Prefab 和场景版本。
+演示使用[公开样例](Tools~/Contracts/progress.figdesign.json)。设计端由正式插件面板加载模拟选区，导入窗口和进度条画面来自 Unity 2022.3。进度条从 25% 走到 100%，百分比文字随绑定值变化。
 
-## ✨ 特性
+## 第一次导入
 
-- ⭐ **两种导入方式**：Figma 插件离线包（推荐）/ Figma REST API
-- 🖼️ **视觉还原**：完整参考图 + 像素校准切图，按 `clipsContent` 裁剪
-- 🔤 **文本** 支持 TMP、图片、智能和 Verified 字形检查，保留 PNG 回退
-- 🅰️ **字体映射**：单个项目级 TMP 字体映射表，自动补全条目
-- 🌐 **多语言**：编辑器与 Figma 插件默认英文，可一键切换中文
-- 📄 **可复现**：`manifest.json`、`diagnostics.json`、离线重建、Prefab
-- 🖼️ **纹理**：自动提高 `maxTextureSize`，支持压缩 / 不压缩
-- 🛡️ **安全**：未勾选覆盖时阻止重复写入已有输出目录
-- 🤖 **可选 AI Bridge**　FigmaBridge 独立读取和导出设计，Unity MCP 负责预检、导入、同步和验收。两端可通过文件离线交接。
+1. **安装 Unity 包。** 打开 **Window → Package Manager → + → Add package from tarball**，选择下载的 `com.frz.figma2unity-0.8.0.tgz`。使用可编辑文字时，从 **Window → TextMeshPro** 导入 **TMP Essential Resources**。
+2. **准备设计包。** 可以直接用上方样例。要导出自己的设计，请把 [FigmaBridge 插件](https://github.com/FRZ5201314/FigmaBridge/releases/download/v0.1.0/FigmaBridge-Plugin-v0.1.0.zip) 解压到固定目录，在 Figma Desktop 的 **Plugins → Development → Import plugin from manifest** 选择 `manifest.json`。选中一个画框，预检缺失字体与大图，再点击 **导出设计包**。
+3. **指定导入位置。** 在场景中新建或选定 Canvas，打开 **Tools → Figma2Unity**，切换到 **设计包**。设置目标 Canvas 和独立的输出目录，勾选 **保存为 Prefab**，首次导入保持覆盖关闭。
+4. **核对结果。** 选择 **验证字体和字形后转 TMP**，拖入一个 JSON 文件，核对预览后确认。使用样例时应看到一个进度条、一个按钮和三层 TMP 文字。示例的版本号使用故意缺失的字体，因此保留 PNG。
 
-## 👀 预览
+![0.8.0 设计包窗口，左侧选择文件，右侧设置 Canvas、字体和 Prefab](docs/images/editor-view.webp)
 
-下图为旧版操作示例。0.8.0 已将设计包、在线导入、导入历史和字体映射拆成四个页面。
+已有完整设计包时，安装 Unity 包后可跳到第 3 步。旧 `.figma2unity.json` v1/v2 仍可使用。收到 `.figdelta.json` 时，先按 [FigmaBridge 交付指南](https://github.com/FRZ5201314/FigmaBridge/blob/v0.1.0/README.zh-CN.md) 用生成增量时的原始基线还原完整包。
 
-![编辑器窗口](docs/images/editor-view.webp)
+## 选择还原方式
 
-![字体映射](docs/images/editor-view-2.webp)
+| 目标 | 设置与检查 |
+| --- | --- |
+| 保留设计稿外观 | FigmaBridge 选择 **保留原稿背景**，Unity 点击 **应用静态还原设置**。文字保留 PNG，参考图透明度为 0。 |
+| 修改文案 | 在 **字体映射** 配置项目 TMP 字体，使用字形验证模式。检查 `diagnostics.json` 中的回退原因。 |
+| 接入脚本 | 对带有控件配方的设计包，使用 `FigmaScreenBindings` 按键访问控件。按钮业务逻辑由项目绑定。 |
+| 安全更新 | **导入历史** 可按清单重建。更新受管理的 Prefab 前先预检，核对手工修改、资源引用和冲突。 |
 
-![离线导入演示](docs/images/demo.webp)
+<details>
+<summary>查看字体映射与进度条绑定示例</summary>
 
-## 📦 安装
+![按字体族、字重和样式配置 TMP 映射](docs/images/editor-view-2.webp)
 
-### Unity 包
+在已实例化的样例根对象上获取绑定组件。百分比由进度条驱动，更新进度只需一次调用。
 
-1. 在 **Window → Package Manager → + → Add package from tarball** 中选择 `com.frz.figma2unity-0.8.0.tgz`。从源码安装可选择 **Add package from disk**，再选择仓库根目录的 `package.json`。
-2. 核对包名 `com.frz.figma2unity` 和版本 0.8.0。需要可编辑文字时先导入 TMP Essential Resources。首次使用建议选择独立输出目录。
-3. 从 [GitHub](https://github.com/FRZ5201314/Figma2Unity) 或 [Gitee](https://gitee.com/furanzhang/figma2unity) 安装时，请固定已发布标签或提交。旧版 v0.7.17 不包含双仓 AI 功能。
+```csharp
+// root 是已实例化的样例根对象。
+var bindings = root.GetComponent<FigmaUiImporter.FigmaScreenBindings>();
+bindings.SetProgress("progress", 0.75f);
+```
 
-### FigmaBridge
+</details>
 
-将 `FigmaBridge-Plugin-v0.1.0.zip` 解压到固定目录，在 Figma Desktop 的 **Plugins → Development → Import plugin from manifest** 中选择解压后的 `manifest.json`。手动导出和离线导入无需 MCP。AI 连接另按 [FigmaBridge 中文指南](https://github.com/FRZ5201314/FigmaBridge/blob/main/README.zh-CN.md) 安装本机服务。旧版 .figma2unity.json 仍可导入。
+## 源码安装与 AI 工作流
 
-收到 `.figdelta.json` 增量文件时，保留原始基线包，在 FigmaBridge 仓库运行 `node src/cli.js restore base.figdesign.json change.figdelta.json restored.figdesign.json`。将还原的 v1 包导入 Unity。更新前仍需核对本地冲突和待删除的图层。
+源码安装可在 Package Manager 选择 **Add package from disk** 并指定仓库根目录的 `package.json`。使用 Git URL 时可固定到 [GitHub](https://github.com/FRZ5201314/Figma2Unity/releases/tag/v0.8.0) 或 [Gitee](https://gitee.com/furanzhang/figma2unity) 的版本标签。
 
-## ⚡ 快速开始
+```text
+https://github.com/FRZ5201314/Figma2Unity.git#v0.8.0
+```
 
-> 推荐离线包：不需要 Figma Token，不占 REST 额度，方便保存、复现和排查。
+需要批量导入或像素对比时，安装 Node.js 20+，在 **Tools → Figma2Unity AI Bridge** 启动 [Unity MCP 0.5.0](Tools~/Figma2Unity.Mcp/README.md)。设计端服务使用 45814，Unity 端使用 45813。只读预检无需开启编辑。由 AI 导出时，仅为已确认的画框临时开启导出权限，结束后关闭。
 
-1. 在 Figma 中选中要导入的 Frame / Component / Instance。
-2. 运行 `FigmaBridge`，导出 `.figdesign.json`。
-3. 在 Unity 打开 `Tools/Figma2Unity`，配置输出目录、目标 Canvas 和导入选项。
-4. 在“设计包”页拖入一份 .figdesign.json 或 .figma2unity.json，或点击“选择设计包”。核对目标 Canvas、输出目录和覆盖提示后确认导入。
+1. 用 `figma2unity_status` 和 `figma2unity_list_unity_targets` 确认工程。只需生成 Prefab 时选择返回的 `prefabOnlyTarget`，启用 `savePrefab`。
+2. 将完整包路径传给 `figma2unity_import_packages`，先以 `dryRun=true` 检查输出路径和冲突。确认后再写入。
+3. 用 `figma2unity_get_diagnostics` 检查缺失资源。需要黑白底像素对比时，请在导出时包含 1× 画框参考图，导入后调用 `figma2unity_compare_screens`。进度面板样例不含参考图。
+
+<details>
+<summary>渲染与布局：静态还原、动态背景、URP、嵌套组和输出结构</summary>
 
 **静态设计还原**　FigmaBridge 的“背景模糊”选择“保留原稿背景”。在 Unity 的“设计包”页点击“应用静态还原设置”，再检查目标并选择文件。该操作保留文字 PNG，关闭图片射线、额外模糊和纹理压缩，参考图透明度设为 0。输出目录、Prefab 和覆盖开关保持原值。若需要字形验证或可编辑文本，可另选文本导入模式。
 
@@ -88,20 +95,14 @@ Unity 2021.1 及以上新建 UI 时，带裁剪的画框如有与画框等大的
 
 **窗口导航**　顶部 AI Bridge 按钮打开本机服务和智能体配置。设计包页显示离线导入相关项，倍率和切图由设计端决定。在线导入页可单独配置 REST 切图参数。导入历史页从清单重建，字体映射页管理项目字体。窄窗口改成单列，上下滚动即可查看完整设置和日志。
 
-输出：
+在输出目录内查看 `manifest.json`、`diagnostics.json` 和可选的参考图。新版设计包可在 `Shared` 目录复用切图。请保留清单、同步记录和 .meta，具体路径以清单为准。
 
-```text
-Assets/FigmaImports/{fileKey}/{nodeId}/
-├── reference.png
-├── manifest.json
-├── diagnostics.json
-└── layers/*.png
+Unity 2021.1 及以上新建 UI 时，带裁剪的画框如有与画框等大的普通底图，会使用 `FigmaFrameImage`（继承 `Image`）避免边缘重复淡化。底图超出视口、启用软边或加上阴影时仍按 UGUI 裁剪。已有 Prefab 的增量更新保留原组件。如需比较效果，先在独立目录用新版导出包重新生成。回退到缺少该脚本的包之前，请一并还原相匹配的 Prefab 和场景版本。
 
-Canvas
-└── FigmaImport_[Name]_[NodeId]
-    ├── Reference/DesignReference
-    └── Layers/[LayerName]
-```
+</details>
+
+<details>
+<summary>AI 连接、资源复用、增量同步和 REST API</summary>
 
 ### AI Bridge（可选）
 
@@ -198,14 +199,14 @@ v2 基线记录生成值摘要。通过节点 ID 合并布局、文字、图片�
 
 > ⚠️ REST 图片接口无法隐藏已导出的子级，父子同时导出可能重复叠加；严格场景请使用离线包。
 
-## 🎛 主要选项
+### 主要选项
 
 | 选项 | 默认 | 可选 |
 | --- | --- | --- |
 | 切图模式 | ExportSettings + 自动补齐 | 只导入 Export 节点 / 自动切片 / 仅参考图 |
 | 容器策略 | 自动 | 严格 ExportSettings / 强制展开 |
-| 文本模式 | 智能 | TextMeshPro / 图片 |
-| Prefab | 关闭 | 保存到 `Assets/FigmaImports/Prefabs`，文件名 `FigmaImport_[Name]_[NodeId].prefab` |
+| 文本模式 | 智能 | 验证字体和字形后转 TMP / TextMeshPro / 图片 |
+| Prefab | 关闭 | 场景导入使用 `FigmaImport_` 前缀，新的纯 Prefab 默认使用 `UI_` 前缀，已有旧路径时沿用原路径 |
 | 覆盖同名场景根节点 / Prefab | 关闭 | 开启后覆盖；关闭时同目录已有内容会中止 |
 
 - **字体映射**：`Assets/FigmaImports/FigmaFontMapping.asset`。匹配顺序：PostScript 名称 → 字体族+样式 → 字体族+字重范围 → 字体族。
@@ -214,7 +215,9 @@ v2 基线记录生成值摘要。通过节点 ID 合并布局、文字、图片�
 - **诊断报告**：每次导入生成 `diagnostics.json`；REST 重叠风险写入 `warnings`。
 - **参考图**：建议保留，用于切图尺寸和位置校准；关闭后仍按 PNG 尺寸导入。
 
-## ⚠️ 已知限制
+</details>
+
+## 已知限制
 
 - REST 父子切图可能重复叠加，推荐使用 Figma 插件离线包。
 - 旋转、蒙版、组透明度和混合效果取决于导出策略与渲染管线，需在目标设备验证。
@@ -222,16 +225,16 @@ v2 基线记录生成值摘要。通过节点 ID 合并布局、文字、图片�
 - 不转换 Auto Layout 为 Unity LayoutGroup，不自动生成九宫格。
 - Page 可能较大，建议选择具体 Frame。
 
-## 📌 注意
+## 注意
 
 - Token 保存在 `EditorPrefs`；遇到 429 可等待额度或改用离线包。
-- SSL 证书错误可在窗口临时勾选“忽略 SSL 证书错误”；仅用于受信任网络。
+- 遇到证书错误时先检查系统时间、证书链和代理设置，也可改用离线设计包。
 - 文件缓存位于 `Library/FigmaUiImporterCache`，不进入版本库。
 - 覆盖导入会保留旧图。桥接导入请先用清理工具预检，手动导入的非共享文件需单独检查。
 - 重新导入同一目录需要勾选覆盖，或更换输出目录。
 - `maxTextureSize` 最高 `8192`；大 Frame 建议先只导参考图或只导 Export 节点。
 
-## 🧪 开发与验证
+## 开发与验证
 
 EditMode 测试位于 `Tests/Editor`，在 Unity 中通过 `Window / General / Test Runner` 运行。
 
@@ -239,11 +242,11 @@ EditMode 测试位于 `Tests/Editor`，在 Unity 中通过 `Window / General / T
 
 已在 Windows 内置渲染管线下验证 Unity 2021.3.40f1 和 2022.3.62f1。包清单保留 2019.4 最低版本声明，该版本仍需单独回归。
 
-## 📚 文档
+## 文档
 
 - [安装、升级和回退](docs/install-recovery.md) · [设计包 v1](docs/protocol.md)
 - [Unity MCP](Tools~/Figma2Unity.Mcp/README.md) · [更新日志](CHANGELOG.md)
 
-## 📜 License
+## License
 
 MIT License © 2026 FRZ
