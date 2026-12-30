@@ -27,8 +27,8 @@ namespace FigmaUiImporter.Editor.Tests
         {
             string referencePath = FigmaPathUtility.CombineAssetPath(TestFolder, "reference.png");
             string layerPath = FigmaPathUtility.CombineAssetPath(TestFolder, "layers", "icon.png");
-            WriteEmptyAsset(referencePath);
-            WriteEmptyAsset(layerPath);
+            WritePngAsset(referencePath);
+            WritePngAsset(layerPath);
 
             FigmaNodeInfo root = new FigmaNodeInfo();
             root.Id = "1:2";
@@ -128,8 +128,8 @@ namespace FigmaUiImporter.Editor.Tests
         {
             string referencePath = FigmaPathUtility.CombineAssetPath(TestFolder, "reference.png");
             string layerPath = FigmaPathUtility.CombineAssetPath(TestFolder, "layers", "3_4.png");
-            WriteEmptyAsset(referencePath);
-            WriteEmptyAsset(layerPath);
+            WritePngAsset(referencePath);
+            WritePngAsset(layerPath);
 
             string manifestPath = FigmaPathUtility.CombineAssetPath(TestFolder, "manifest.json");
             WriteTextAsset(
@@ -172,7 +172,7 @@ namespace FigmaUiImporter.Editor.Tests
         public void LoadForRebuildReadsBackgroundBlurMetadata()
         {
             string layerPath = FigmaPathUtility.CombineAssetPath(TestFolder, "layers", "234_192.png");
-            WriteEmptyAsset(layerPath);
+            WritePngAsset(layerPath);
 
             string manifestPath = FigmaPathUtility.CombineAssetPath(TestFolder, "manifest.json");
             WriteTextAsset(
@@ -265,7 +265,7 @@ namespace FigmaUiImporter.Editor.Tests
             Assert.AreEqual("Hello", data.Layers[0].TextStyle.Characters);
         }
 
-        private static void WriteEmptyAsset(string assetPath)
+        private static void WritePngAsset(string assetPath)
         {
             string fullPath = FigmaPathUtility.ToFullPath(assetPath);
             string directory = Path.GetDirectoryName(fullPath);
@@ -274,7 +274,8 @@ namespace FigmaUiImporter.Editor.Tests
                 Directory.CreateDirectory(directory);
             }
 
-            File.WriteAllBytes(fullPath, new byte[] { 0 });
+            // 保存 manifest 会触发 AssetDatabase.Refresh，测试资源也要能被识别。
+            File.WriteAllBytes(fullPath, System.Convert.FromBase64String(FigmaPluginPackageImporterTests.PngBase64));
         }
 
         private static void WriteTextAsset(string assetPath, string content)

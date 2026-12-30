@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0
+
+### Import and update
+
+- Import complete FigmaBridge v1 design packages or legacy offline files. The Figma Desktop plugin now ships with [FigmaBridge](https://github.com/FRZ5201314/FigmaBridge). Unity MCP 0.5.0 uses port 45813 and FigmaBridge uses 45814.
+- Build UGUI and Prefabs, validate font coverage with Verified mode, use binding keys for controls and inspect the result against a reference on black and white backgrounds. Try the [progress sample](Tools~/Contracts/progress.figdesign.json).
+- Reuse sprites, font assets and nested components. Review local edits, conflicts, layer removals and references before applying an update. Unchanged Prefabs skip writes.
+- Recover interrupted imports from per-package checkpoints. Check [the original job](Tools~/Figma2Unity.Mcp/README.md#recover-an-interrupted-import) before resuming with the same inputs.
+
+### Upgrade from 0.7.17
+
+- Install the design plugin separately. Existing offline packages remain readable. Restore optional deltas with their exact baseline in FigmaBridge before importing them into Unity.
+- Install the new Unity MCP service before using protected updates and recovery. Legacy clients can use the opt-in combined profile during migration.
+- On Unity 2021.1 and later, new full-frame backgrounds may use `FigmaFrameImage` to preserve hard clipping. Restore matching scenes and Prefabs together with the package if you downgrade. See [installation and recovery](docs/install-recovery.md).
+
 ## 0.7.17
 
 - Added export-bounds metadata to the offline plugin package (schema version 2): `rootExportBounds`, per-layer `exportBounds`, and texture sizes.

@@ -1,0 +1,421 @@
+{
+  "format": "figma-bridge.design",
+  "version": 1,
+  "exportedAt": "2026-12-22T00:00:00.000Z",
+  "source": {
+    "documentId": "demo-gates",
+    "pageId": "0:1",
+    "nodeId": "1:1"
+  },
+  "nodes": [
+    {
+      "id": "1:1",
+      "parentId": "",
+      "name": "Gates",
+      "type": "FRAME",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 96,
+        "height": 64
+      }
+    },
+    {
+      "id": "1:2",
+      "parentId": "1:1",
+      "name": "Base",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 96,
+        "height": 64
+      }
+    },
+    {
+      "id": "1:3",
+      "parentId": "1:1",
+      "name": "Pass",
+      "type": "GROUP",
+      "visible": true,
+      "opacity": 0.5,
+      "blendMode": "PASS_THROUGH",
+      "bounds": {
+        "x": 4,
+        "y": 4,
+        "width": 40,
+        "height": 56
+      }
+    },
+    {
+      "id": "1:4",
+      "parentId": "1:3",
+      "name": "Inner",
+      "type": "GROUP",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "PASS_THROUGH",
+      "bounds": {
+        "x": 4,
+        "y": 4,
+        "width": 40,
+        "height": 56
+      }
+    },
+    {
+      "id": "1:5",
+      "parentId": "1:4",
+      "name": "Multiply",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 4,
+        "y": 4,
+        "width": 40,
+        "height": 56
+      },
+      "blendMode": "MULTIPLY"
+    },
+    {
+      "id": "1:6",
+      "parentId": "1:4",
+      "name": "Screen",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 12,
+        "y": 12,
+        "width": 24,
+        "height": 40
+      },
+      "blendMode": "SCREEN"
+    },
+    {
+      "id": "1:7",
+      "parentId": "1:1",
+      "name": "Masked",
+      "type": "GROUP",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "bounds": {
+        "x": 48,
+        "y": 4,
+        "width": 48,
+        "height": 56
+      }
+    },
+    {
+      "id": "1:8",
+      "parentId": "1:7",
+      "name": "Soft",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 52,
+        "y": 8,
+        "width": 32,
+        "height": 48
+      },
+      "isMask": true,
+      "maskType": "ALPHA"
+    },
+    {
+      "id": "1:9",
+      "parentId": "1:7",
+      "name": "Red",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 48,
+        "y": 4,
+        "width": 48,
+        "height": 56
+      }
+    },
+    {
+      "id": "1:10",
+      "parentId": "1:7",
+      "name": "Light",
+      "type": "GROUP",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "bounds": {
+        "x": 52,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      }
+    },
+    {
+      "id": "1:11",
+      "parentId": "1:10",
+      "name": "Grey",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 60,
+        "y": 16,
+        "width": 32,
+        "height": 32
+      },
+      "isMask": true,
+      "maskType": "LUMINANCE"
+    },
+    {
+      "id": "1:12",
+      "parentId": "1:10",
+      "name": "Blue",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 52,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      }
+    }
+  ],
+  "design": {
+    "selectedNodeId": "1:1",
+    "selectedNodeName": "Gates",
+    "selectedNodeType": "FRAME",
+    "rootBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 96,
+      "height": 64
+    },
+    "imageScale": 1,
+    "referenceImage": "reference.png",
+    "layers": [
+      {
+        "nodeId": "1:2",
+        "nodeName": "Base",
+        "type": "RECTANGLE",
+        "image": "layers/2.png",
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 64
+        },
+        "exportBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 64
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 96,
+        "textureHeight": 64
+      },
+      {
+        "nodeId": "1:5",
+        "nodeName": "Multiply",
+        "type": "RECTANGLE",
+        "image": "layers/5.png",
+        "bounds": {
+          "x": 4,
+          "y": 4,
+          "width": 40,
+          "height": 56
+        },
+        "exportBounds": {
+          "x": 4,
+          "y": 4,
+          "width": 40,
+          "height": 56
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 40,
+        "textureHeight": 56,
+        "compositePath": [
+          "1:3",
+          "1:4"
+        ],
+        "blendMode": "MULTIPLY"
+      },
+      {
+        "nodeId": "1:6",
+        "nodeName": "Screen",
+        "type": "RECTANGLE",
+        "image": "layers/6.png",
+        "bounds": {
+          "x": 12,
+          "y": 12,
+          "width": 24,
+          "height": 40
+        },
+        "exportBounds": {
+          "x": 12,
+          "y": 12,
+          "width": 24,
+          "height": 40
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 24,
+        "textureHeight": 40,
+        "compositePath": [
+          "1:3",
+          "1:4"
+        ],
+        "blendMode": "SCREEN"
+      },
+      {
+        "nodeId": "1:8",
+        "nodeName": "Soft",
+        "type": "RECTANGLE",
+        "image": "layers/8.png",
+        "bounds": {
+          "x": 52,
+          "y": 8,
+          "width": 32,
+          "height": 48
+        },
+        "exportBounds": {
+          "x": 52,
+          "y": 8,
+          "width": 32,
+          "height": 48
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 32,
+        "textureHeight": 48,
+        "compositePath": [
+          "1:7"
+        ],
+        "maskType": "ALPHA"
+      },
+      {
+        "nodeId": "1:9",
+        "nodeName": "Red",
+        "type": "RECTANGLE",
+        "image": "layers/9.png",
+        "bounds": {
+          "x": 48,
+          "y": 4,
+          "width": 48,
+          "height": 56
+        },
+        "exportBounds": {
+          "x": 48,
+          "y": 4,
+          "width": 48,
+          "height": 56
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 48,
+        "textureHeight": 56,
+        "compositePath": [
+          "1:7"
+        ]
+      },
+      {
+        "nodeId": "1:11",
+        "nodeName": "Grey",
+        "type": "RECTANGLE",
+        "image": "layers/11.png",
+        "bounds": {
+          "x": 60,
+          "y": 16,
+          "width": 32,
+          "height": 32
+        },
+        "exportBounds": {
+          "x": 60,
+          "y": 16,
+          "width": 32,
+          "height": 32
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 32,
+        "textureHeight": 32,
+        "compositePath": [
+          "1:7",
+          "1:10"
+        ],
+        "maskType": "LUMINANCE"
+      },
+      {
+        "nodeId": "1:12",
+        "nodeName": "Blue",
+        "type": "RECTANGLE",
+        "image": "layers/12.png",
+        "bounds": {
+          "x": 52,
+          "y": 12,
+          "width": 40,
+          "height": 40
+        },
+        "exportBounds": {
+          "x": 52,
+          "y": 12,
+          "width": 40,
+          "height": 40
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 40,
+        "textureHeight": 40,
+        "compositePath": [
+          "1:7",
+          "1:10"
+        ]
+      }
+    ]
+  },
+  "assets": [
+    {
+      "path": "layers/2.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAYAAADlNHIOAAAAlklEQVR4Ae3BQQGAMADEsO4UImdycAoy+mly3vt8RDOiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YjqB7J1AucwyGzBAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "layers/5.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAACgAAAA4CAYAAACPKLr2AAAAa0lEQVR4Ac3BAQEAAAiDMKR/51uD7QYjTOIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIkTuIeAJ8Cbm/OFewAAAAASUVORK5CYII="
+    },
+    {
+      "path": "layers/6.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAoCAYAAADkDTpVAAAATklEQVR4AbXBAQEAAAiDMKR/55uC7RgjJDGJSUxiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYlJTGISk5jEHpr+Ak713UArAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "layers/8.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAYAAABwrHhvAAAAWklEQVR4AcXBAQEAMAyDMI7yOe9lkLxtR0hiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJff3OA92ZyCUzAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "layers/9.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAADAAAAA4CAYAAAC7UXvqAAAAbElEQVR4AdXBAQEAAAiAIPP/2B7UDmEWjjCJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJewkpAl/X9C93AAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "layers/11.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAARElEQVR4AcXBAQEAMAyDMI7yOt9lkLxtR0hiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYl9T3oCv5e0R50AAAAASUVORK5CYII="
+    },
+    {
+      "path": "layers/12.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAAVElEQVR4Ac3BAQEAAAiAIPP/2B7UDWFgjzCJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJe6gAAj+7dUzpAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "reference.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAYAAADlNHIOAAAA3ElEQVR4Ae3BQVHEQAAF0ebXSEDEiBgRyOEYKYiJiIjAA9z3lirCh2y/9/Lx/vaFaoKqgqqCqgaP9oM/bU3uJKgqqCqoanAzcz9oOtbkjKCqoKqgqsFZG9faeCpBVUFVQVWDJ7OzuNIrn5wRVBVUFVQVVBVUFVQVVBVUFVQVVBVUFVQVVBVUFVQVVBVUFVQVVBVUFVQVVBVUFVQVVBVUFVQVVBVUFVQVVDV4MoudKx1MzgiqCqoKqhqctaEfFFQVVBVUNbiZY03+k6CqoKqgqsGjNdHvCaoKqgqq+gZn8Q8XEFM0KgAAAABJRU5ErkJggg=="
+    }
+  ]
+}

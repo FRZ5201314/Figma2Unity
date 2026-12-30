@@ -2,7 +2,8 @@
   "name": "FigmaUiImporter.Runtime",
   "rootNamespace": "FigmaUiImporter",
   "references": [
-    "UnityEngine.UI"
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
@@ -11,6 +12,12 @@
   "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [],
-  "versionDefines": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "expression": "[12.0.0,17.0.0)",
+      "define": "FIGMA_URP"
+    }
+  ],
   "noEngineReferences": false
 }

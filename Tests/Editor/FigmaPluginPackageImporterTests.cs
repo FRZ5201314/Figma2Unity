@@ -9,8 +9,9 @@ namespace FigmaUiImporter.Editor.Tests
     public sealed class FigmaPluginPackageImporterTests
     {
         private const string TestFolder = "Assets/FigmaUiImporterPluginPackageTests";
-        private const string PngBase64 =
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=";
+        // 1×1 RGBA 白点，包含有效的 PNG 校验和，允许 AssetDatabase 实际导入。
+        internal const string PngBase64 =
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==";
         private FigmaLanguage _previousLanguage;
 
         [SetUp]
@@ -246,7 +247,7 @@ namespace FigmaUiImporter.Editor.Tests
             }
         }
 
-        private static string CreatePackageJson(
+        internal static string CreatePackageJson(
             string referenceManifestPath = "reference.png",
             string referenceAssetPath = "reference.png",
             string layerManifestPath = "layers/3_4.png",

@@ -16,7 +16,7 @@ namespace FigmaUiImporter.Editor
         {
             AssetDatabase.Refresh();
 
-            foreach (string assetPath in assetPaths)
+            foreach (string assetPath in new HashSet<string>(assetPaths))
             {
                 if (string.IsNullOrEmpty(assetPath))
                 {
@@ -36,14 +36,23 @@ namespace FigmaUiImporter.Editor
                     continue;
                 }
 
+                var compression = FigmaSharedAssets.Compression(assetPath, compressionMode) == TextureImporterCompressionMode.None
+                    ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
+                bool shared = FigmaSharedAssets.IsSprite(assetPath);
+                if (shared && File.Exists(assetPath + ".meta.sha256~"))
+                {
+                    FigmaSharedAssets.VerifyStamp(assetPath + ".meta");
+                    if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single || importer.mipmapEnabled || !importer.sRGBTexture ||
+                        !importer.alphaIsTransparency || importer.textureCompression != compression)
+                        throw new InvalidDataException("Modified shared texture settings: " + assetPath);
+                    continue;
+                }
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.alphaIsTransparency = true;
                 importer.mipmapEnabled = false;
                 importer.sRGBTexture = true;
-                importer.textureCompression = compressionMode == TextureImporterCompressionMode.None
-                    ? TextureImporterCompression.Uncompressed
-                    : TextureImporterCompression.Compressed;
+                importer.textureCompression = compression;
 
                 // Unity 默认 maxTextureSize 通常为 2048；高倍率或大 Frame 会被降采样。
                 int sourceWidth;
@@ -54,6 +63,7 @@ namespace FigmaUiImporter.Editor
                 }
 
                 importer.SaveAndReimport();
+                if (shared) FigmaSharedAssets.Stamp(assetPath + ".meta");
             }
         }
 

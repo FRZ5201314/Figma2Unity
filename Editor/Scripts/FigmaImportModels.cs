@@ -25,7 +25,9 @@ namespace FigmaUiImporter.Editor
     {
         Image,
         TextMeshPro,
-        Smart
+        Smart,
+        /// <summary>仅为命中字体且全部字形可用的文字创建 TMP。</summary>
+        Verified
     }
 
     /// <summary>背景模糊节点的 Unity 生成模式。</summary>
@@ -58,6 +60,18 @@ namespace FigmaUiImporter.Editor
         public bool DisableRaycastTarget = true;
         public bool OverwriteExisting;
         public bool SavePrefab;
+        /// <summary>仅在预览场景构建 Prefab，保留用户场景和全局字体映射。</summary>
+        internal bool PrefabOnly;
+        internal string ApprovedReorder;
+        internal string ApprovedStructure;
+        internal string SharedFolder;
+        internal FigmaPreviewAssets Preview;
+        internal FigmaImportSettings PreviewSettings(FigmaPreviewAssets assets)
+        {
+            var copy = (FigmaImportSettings)MemberwiseClone();
+            copy.Preview = assets;
+            return copy;
+        }
         public string PrefabFolder = "Assets/FigmaImports/Prefabs";
         public bool IgnoreSslCertificateErrors;
         public bool UseLoadedNodeTree = true;
@@ -77,6 +91,9 @@ namespace FigmaUiImporter.Editor
         public string Name;
         public string Type;
         public string LayoutMode;
+        internal bool Responsive;
+        // 只作用于可编辑图层。参考图已包含源设计的透明度。
+        internal float LayerOpacity = 1f;
         public bool Visible = true;
         /// <summary>Figma 节点是否裁剪超出边界的内容；GROUP 等非 Frame 类型通常不裁剪。</summary>
         public bool ClipsContent = true;
@@ -147,8 +164,45 @@ namespace FigmaUiImporter.Editor
         }
     }
 
+    /// <summary>离线包内经确认的视觉单元及状态资源，旧版图层不带角色。</summary>
+    [Serializable]
+    internal sealed class FigmaLayerUi
+    {
+        public string bindingKey, percentOf, fallbackFontGuid;
+        public string followSlider, parentId, role, group, sourceId, stateId, stateImage;
+        public bool selected, shared;
+        public float value;
+        public float viewportHeight;
+
+        internal void Validate()
+        {
+            if (role != "Image" && role != "Button" && role != "Toggle" && role != "Slider" && role != "ScrollRect")
+                throw new InvalidOperationException("Unknown UI role: " + role);
+            if (!string.IsNullOrEmpty(bindingKey) && !System.Text.RegularExpressions.Regex.IsMatch(bindingKey, @"^[A-Za-z][A-Za-z0-9_.-]{0,63}\z")
+                || !string.IsNullOrEmpty(fallbackFontGuid) && !System.Text.RegularExpressions.Regex.IsMatch(fallbackFontGuid, @"^[a-f0-9]{32}\z")
+                || (!string.IsNullOrEmpty(percentOf) || !string.IsNullOrEmpty(fallbackFontGuid)) &&
+                   (string.IsNullOrEmpty(bindingKey) || role != "Image" || shared || !string.IsNullOrEmpty(followSlider) || !string.IsNullOrEmpty(sourceId)))
+                throw new InvalidOperationException("Invalid binding: " + bindingKey);
+            bool state = !string.IsNullOrEmpty(stateImage);
+            if (state != !string.IsNullOrEmpty(stateId) || (role == "Slider" || role == "Toggle") && !state
+                || (role == "ScrollRect" || role == "Image") && state
+                || shared && role != "Button" && role != "Image"
+                || !string.IsNullOrEmpty(followSlider) && role != "Image"
+                || role != "Toggle" && (selected || !string.IsNullOrEmpty(group))
+                || !(value >= 0 && value <= 1) || !(viewportHeight >= 0 && viewportHeight <= 32768))
+                throw new InvalidOperationException("Invalid control state: " + role);
+        }
+    }
+
     public sealed class ImportedLayerInfo
     {
+        internal FigmaLayerUi Ui;
+        internal string AnchorX, AnchorY;
+        internal string BlendMode;
+        internal string MaskType;
+        internal FigmaCompositeGroup[] Groups;
+        internal string StateAssetPath, FontDecision, ComponentPath;
+        internal TMPro.TMP_FontAsset VerifiedFont;
         public string NodeId;
         public string NodeName;
         public string NodeType;
@@ -251,6 +305,14 @@ namespace FigmaUiImporter.Editor
         public string Reason;
     }
 
+    /// <summary>从设计包节点树解析的合成组，仅写入 Unity 内部清单。</summary>
+    [Serializable]
+    internal sealed class FigmaCompositeGroup
+    {
+        public string id, name, blendMode;
+        public float opacity;
+    }
+
     internal sealed class FigmaPluginPackageInfo
     {
         public string PackagePath;
@@ -270,11 +332,27 @@ namespace FigmaUiImporter.Editor
         public int LayerCount;
         public int AssetCount;
         public bool HasReferenceImage;
+        public int TextLayerCount;
+        public int DecodedImageCount;
+        internal string SourceHash, PackageHash;
+        internal bool HasGroups;
+        internal string PreviewManifest;
+        internal readonly HashSet<string> SharedLayers = new HashSet<string>();
+        internal readonly Dictionary<string, byte[]> PreviewImages = new Dictionary<string, byte[]>();
+        internal readonly List<string> Sprites = new List<string>();
+        internal readonly List<FigmaSyncEntry> Fingerprints = new List<FigmaSyncEntry>();
+        internal readonly List<string> FontSources = new List<string>();
+        public readonly List<string> FontChecks = new List<string>();
+        public readonly List<string> UnmappedFonts = new List<string>();
+        public readonly List<string> TransparentImages = new List<string>();
+        public readonly List<string> OpaqueBackgrounds = new List<string>();
     }
 
     /// <summary>Figma background blur 参数；导入端据此生成模糊背景。</summary>
     public sealed class FigmaBackgroundBlurInfo
     {
+        /// <summary>切图中填充完全覆盖的透明度，用于反推抗锯齿轮廓。</summary>
+        public float CoverageAlpha;
         public float Radius;
         /// <summary>左上、右上、右下、左下圆角，单位与 Figma 设计像素一致。</summary>
         public Vector4 CornerRadii;

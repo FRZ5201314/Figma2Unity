@@ -1,0 +1,251 @@
+{
+  "format": "figma-bridge.design",
+  "version": 1,
+  "exportedAt": "2026-12-22T00:00:00.000Z",
+  "source": {
+    "documentId": "demo-stack",
+    "pageId": "0:1",
+    "nodeId": "1:1"
+  },
+  "nodes": [
+    {
+      "id": "1:1",
+      "parentId": "",
+      "type": "FRAME",
+      "name": "Live glass",
+      "visible": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 80,
+        "height": 48,
+        "checkCRC": true,
+        "deflateChunkSize": 32768,
+        "deflateLevel": 9,
+        "deflateStrategy": 3,
+        "inputHasAlpha": true,
+        "bitDepth": 8,
+        "colorType": 6,
+        "inputColorType": 6
+      },
+      "opacity": 0.5
+    },
+    {
+      "id": "1:2",
+      "parentId": "1:1",
+      "name": "Glass",
+      "type": "RECTANGLE",
+      "visible": true,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 80,
+        "height": 48,
+        "checkCRC": true,
+        "deflateChunkSize": 32768,
+        "deflateLevel": 9,
+        "deflateStrategy": 3,
+        "inputHasAlpha": true,
+        "bitDepth": 8,
+        "colorType": 6,
+        "inputColorType": 6
+      },
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "effects": [
+        {
+          "type": "BACKGROUND_BLUR",
+          "radius": 12,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "1:3",
+      "parentId": "1:1",
+      "name": "Ink",
+      "type": "RECTANGLE",
+      "visible": true,
+      "bounds": {
+        "x": 16,
+        "y": 12,
+        "width": 32,
+        "height": 20,
+        "checkCRC": true,
+        "deflateChunkSize": 32768,
+        "deflateLevel": 9,
+        "deflateStrategy": 3,
+        "inputHasAlpha": true,
+        "bitDepth": 8,
+        "colorType": 6,
+        "inputColorType": 6
+      },
+      "opacity": 1,
+      "blendMode": "MULTIPLY"
+    }
+  ],
+  "applyRootOpacity": true,
+  "design": {
+    "selectedNodeId": "1:1",
+    "selectedNodeName": "Live glass",
+    "selectedNodeType": "FRAME",
+    "clipsContent": true,
+    "rootBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 80,
+      "height": 48,
+      "checkCRC": true,
+      "deflateChunkSize": 32768,
+      "deflateLevel": 9,
+      "deflateStrategy": 3,
+      "inputHasAlpha": true,
+      "bitDepth": 8,
+      "colorType": 6,
+      "inputColorType": 6
+    },
+    "imageScale": 1,
+    "referenceImage": "",
+    "layers": [
+      {
+        "nodeId": "1:2",
+        "nodeName": "Glass",
+        "type": "RECTANGLE",
+        "kind": "image",
+        "image": "layers/Glass.png",
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80,
+          "height": 48,
+          "checkCRC": true,
+          "deflateChunkSize": 32768,
+          "deflateLevel": 9,
+          "deflateStrategy": 3,
+          "inputHasAlpha": true,
+          "bitDepth": 8,
+          "colorType": 6,
+          "inputColorType": 6
+        },
+        "layoutBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80,
+          "height": 48,
+          "checkCRC": true,
+          "deflateChunkSize": 32768,
+          "deflateLevel": 9,
+          "deflateStrategy": 3,
+          "inputHasAlpha": true,
+          "bitDepth": 8,
+          "colorType": 6,
+          "inputColorType": 6
+        },
+        "exportBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 80,
+          "height": 48,
+          "checkCRC": true,
+          "deflateChunkSize": 32768,
+          "deflateLevel": 9,
+          "deflateStrategy": 3,
+          "inputHasAlpha": true,
+          "bitDepth": 8,
+          "colorType": 6,
+          "inputColorType": 6
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 80,
+        "textureHeight": 48,
+        "siblingIndex": 0,
+        "backdrop": "separate",
+        "backgroundBlur": {
+          "radius": 12,
+          "coverageAlpha": 0.25,
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 48,
+            "checkCRC": true,
+            "deflateChunkSize": 32768,
+            "deflateLevel": 9,
+            "deflateStrategy": 3,
+            "inputHasAlpha": true,
+            "bitDepth": 8,
+            "colorType": 6,
+            "inputColorType": 6
+          },
+          "backdropNodeId": "1:1"
+        }
+      },
+      {
+        "nodeId": "1:3",
+        "nodeName": "Ink",
+        "type": "RECTANGLE",
+        "kind": "image",
+        "image": "layers/Ink.png",
+        "bounds": {
+          "x": 16,
+          "y": 12,
+          "width": 32,
+          "height": 20,
+          "checkCRC": true,
+          "deflateChunkSize": 32768,
+          "deflateLevel": 9,
+          "deflateStrategy": 3,
+          "inputHasAlpha": true,
+          "bitDepth": 8,
+          "colorType": 6,
+          "inputColorType": 6
+        },
+        "layoutBounds": {
+          "x": 16,
+          "y": 12,
+          "width": 32,
+          "height": 20,
+          "checkCRC": true,
+          "deflateChunkSize": 32768,
+          "deflateLevel": 9,
+          "deflateStrategy": 3,
+          "inputHasAlpha": true,
+          "bitDepth": 8,
+          "colorType": 6,
+          "inputColorType": 6
+        },
+        "exportBounds": {
+          "x": 16,
+          "y": 12,
+          "width": 32,
+          "height": 20,
+          "checkCRC": true,
+          "deflateChunkSize": 32768,
+          "deflateLevel": 9,
+          "deflateStrategy": 3,
+          "inputHasAlpha": true,
+          "bitDepth": 8,
+          "colorType": 6,
+          "inputColorType": 6
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 32,
+        "textureHeight": 20,
+        "siblingIndex": 1,
+        "blendMode": "MULTIPLY"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "path": "layers/Glass.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAFAAAAAwCAYAAACG5f33AAAAcElEQVR4Ae3BQQGAAAzEsHLK8G9qeKDfJs/dveS3EWVEGVFGlBFlRBlRRpQRZUQZUUaUEWVEGVFGlBFlRBlRRpQRZUQZUUaUEWVEGVFGlBFlRBlRRpQRZUQZUUaUEWVEGVFGlBFlRBlRRpQRZUQZUT5xuAOdkDlrqAAAAABJRU5ErkJggg=="
+    },
+    {
+      "path": "layers/Ink.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAUCAYAAADskT9PAAAAM0lEQVR4AcXBAQEAAAiAIHN5z2uGMBxLSGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpPYA+RzAadSJm6FAAAAAElFTkSuQmCC"
+    }
+  ]
+}

@@ -270,7 +270,7 @@ namespace FigmaUiImporter.Editor
 
             string manifestPath;
             string manifestError = string.Empty;
-            if (TryFindManifestPath(binding.AssetPath, out manifestPath))
+            if (TryFindManifestPath(string.IsNullOrEmpty(binding.ManifestPath) ? binding.AssetPath : binding.ManifestPath, out manifestPath))
             {
                 try
                 {
@@ -536,7 +536,7 @@ namespace FigmaUiImporter.Editor
             }
 
             string manifestPath;
-            if (!TryFindManifestPath(binding.AssetPath, out manifestPath))
+            if (!TryFindManifestPath(string.IsNullOrEmpty(binding.ManifestPath) ? binding.AssetPath : binding.ManifestPath, out manifestPath))
             {
                 return false;
             }

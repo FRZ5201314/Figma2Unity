@@ -1,0 +1,25 @@
+{
+  "name": "FigmaUiImporter.Universal",
+  "rootNamespace": "FigmaUiImporter.Universal",
+  "references": [
+    "FigmaUiImporter.Runtime",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "FIGMA_URP"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "expression": "[12.0.0,17.0.0)",
+      "define": "FIGMA_URP"
+    },
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "expression": "14.0.0",
+      "define": "FIGMA_URP_RT_HANDLES"
+    }
+  ]
+}

@@ -19,6 +19,8 @@
   "optionalUnityReferences": [
     "TestAssemblies"
   ],
-  "versionDefines": [],
+  "versionDefines": [
+    { "name": "com.unity.timeline", "expression": "1.6.0", "define": "FIGMA_TIMELINE" }
+  ],
   "noEngineReferences": false
 }

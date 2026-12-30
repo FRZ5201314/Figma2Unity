@@ -53,6 +53,8 @@ namespace FigmaUiImporter.Editor
             }
 
             string outputFolder = FigmaPathUtility.BuildImportFolder(settings.OutputFolder, settings.FileKey, selectedRoot.Id);
+            // REST 下载开始前就核对可能被覆盖的目标。
+            FigmaImportProtection.CheckTargets(settings, outputFolder, selectedRoot.Name, selectedRoot.Id);
             if (!settings.OverwriteExisting && FigmaPathUtility.AssetFolderHasContents(outputFolder))
             {
                 throw new InvalidOperationException(F("输出目录已存在导入内容：{0}。请勾选“覆盖同名场景根节点 / Prefab”，或更换输出资源目录后再导入，避免旧场景和新 manifest 不一致。", "The output folder already contains imported content: {0}. Enable \"Overwrite scene root / Prefab\" or choose another output folder to avoid mismatches between the old scene and the new manifest.", outputFolder));

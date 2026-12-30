@@ -1,0 +1,361 @@
+{
+  "format": "figma-bridge.design",
+  "version": 1,
+  "exportedAt": "2026-12-22T00:00:00.000Z",
+  "source": {
+    "documentId": "demo-source",
+    "pageId": "0:1",
+    "nodeId": "1:1"
+  },
+  "nodes": [
+    {
+      "id": "1:1",
+      "parentId": "",
+      "type": "FRAME",
+      "name": "Demo",
+      "visible": true,
+      "bounds": {
+        "x": -8,
+        "y": 4,
+        "width": 8,
+        "height": 6
+      },
+      "layout": {
+        "mode": "GRID",
+        "gridRowCount": 1,
+        "gridColumnCount": 3,
+        "gridRowGap": 0,
+        "gridColumnGap": 0,
+        "gridRowSizes": [
+          {
+            "type": "FLEX"
+          }
+        ],
+        "gridColumnSizes": [
+          {
+            "type": "FIXED",
+            "value": 1
+          },
+          {
+            "type": "HUG"
+          },
+          {
+            "type": "FLEX",
+            "value": 1
+          }
+        ]
+      },
+      "layoutItem": {
+        "layoutSizingHorizontal": "FIXED",
+        "layoutSizingVertical": "FIXED"
+      }
+    },
+    {
+      "id": "1:2",
+      "parentId": "1:1",
+      "type": "INSTANCE",
+      "name": "Tile",
+      "visible": true,
+      "bounds": {
+        "x": -7,
+        "y": 6,
+        "width": 2,
+        "height": 2
+      },
+      "layoutItem": {
+        "layoutPositioning": "AUTO",
+        "layoutSizingHorizontal": "FIXED",
+        "layoutSizingVertical": "FIXED",
+        "minWidth": 0,
+        "maxWidth": null,
+        "gridRowAnchorIndex": 0,
+        "gridColumnAnchorIndex": 1,
+        "gridRowSpan": 1,
+        "gridColumnSpan": 1,
+        "gridChildHorizontalAlign": "MIN",
+        "gridChildVerticalAlign": "CENTER"
+      },
+      "variants": {
+        "State": "Active"
+      }
+    },
+    {
+      "id": "1:3",
+      "parentId": "1:2",
+      "type": "TEXT",
+      "name": "Badge",
+      "visible": true,
+      "text": {
+        "characters": "A🌟",
+        "hasMixedStyles": true
+      }
+    }
+  ],
+  "design": {
+    "selectedNodeId": "1:1",
+    "selectedNodeName": "Demo",
+    "selectedNodeType": "FRAME",
+    "rootBounds": {
+      "x": -8,
+      "y": 4,
+      "width": 8,
+      "height": 6
+    },
+    "clipsContent": true,
+    "clipsContentVersion": 1,
+    "imageScale": 2,
+    "referenceImage": "",
+    "layers": [
+      {
+        "nodeId": "1:2",
+        "type": "INSTANCE",
+        "nodeName": "Tile",
+        "kind": "image",
+        "image": "layers/1_2.png",
+        "bounds": {
+          "x": -7,
+          "y": 6,
+          "width": 2,
+          "height": 2
+        },
+        "layoutBounds": {
+          "x": -7,
+          "y": 6,
+          "width": 2,
+          "height": 2
+        },
+        "exportBounds": {
+          "x": -7,
+          "y": 6,
+          "width": 2,
+          "height": 2
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 4,
+        "textureHeight": 4,
+        "siblingIndex": 0
+      }
+    ]
+  },
+  "assets": [
+    {
+      "path": "layers/1_2.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAGUlEQVR4AWP8DwQMSICJAQ0wMaABJgY0AAAGXQQEOHaWpAAAAABJRU5ErkJggg=="
+    }
+  ],
+  "designSystem": {
+    "collections": [
+      {
+        "id": "palette",
+        "name": "Theme",
+        "defaultModeId": "light",
+        "modes": [
+          {
+            "modeId": "light",
+            "name": "Light"
+          },
+          {
+            "modeId": "dark",
+            "name": "Dark"
+          }
+        ]
+      }
+    ],
+    "variables": [
+      {
+        "id": "accent",
+        "name": "Accent",
+        "collectionId": "palette",
+        "resolvedType": "COLOR",
+        "valuesByMode": {
+          "light": {
+            "r": 0,
+            "g": 0.4,
+            "b": 1,
+            "a": 1
+          },
+          "dark": {
+            "r": 0,
+            "g": 0.4,
+            "b": 1,
+            "a": 1
+          }
+        }
+      },
+      {
+        "id": "tile",
+        "name": "Tile",
+        "collectionId": "palette",
+        "resolvedType": "COLOR",
+        "valuesByMode": {
+          "light": {
+            "type": "VARIABLE_ALIAS",
+            "id": "accent"
+          },
+          "dark": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 1
+          }
+        }
+      }
+    ],
+    "styles": [
+      {
+        "id": "surface",
+        "name": "Surface",
+        "type": "PAINT",
+        "paints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0,
+              "g": 0.4,
+              "b": 1
+            },
+            "boundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "tile"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "caption",
+        "type": "TEXT",
+        "name": "Caption",
+        "fontName": { "family": "Inter", "style": "Regular" },
+        "fontSize": 12
+      }
+    ],
+    "usages": [
+      {
+        "nodeId": "1:2",
+        "styles": [
+          {
+            "field": "fill",
+            "id": "surface"
+          }
+        ],
+        "bindings": [
+          {
+            "field": "paints",
+            "styleId": "surface",
+            "id": "tile",
+            "modeId": "light",
+            "value": {
+              "r": 0,
+              "g": 0.4,
+              "b": 1,
+              "a": 1
+            }
+          }
+        ]
+      },
+      {
+        "nodeId": "1:3",
+        "styles": [
+          { "field": "text", "mixed": true },
+          { "field": "fill", "mixed": true }
+        ],
+        "textRuns": [
+          { "start": 0, "end": 1, "fontSize": 12, "textStyleId": "caption" },
+          { "start": 1, "end": 3, "fontSize": 14, "fillStyleId": "surface", "textDecoration": "UNDERLINE" }
+        ],
+        "bindings": [
+          {
+            "field": "fills.0.color",
+            "runIndex": 1,
+            "id": "accent",
+            "modeId": "light",
+            "value": { "r": 0, "g": 0.4, "b": 1, "a": 1 }
+          }
+        ]
+      }
+    ]
+  },
+  "components": {
+    "definitions": [
+      {
+        "id": "set",
+        "name": "Tile",
+        "type": "COMPONENT_SET",
+        "properties": [
+          {
+            "name": "State",
+            "type": "VARIANT",
+            "defaultValue": "Rest",
+            "variantOptions": [
+              "Rest",
+              "Active"
+            ]
+          },
+          {
+            "name": "Badge#3:2",
+            "type": "BOOLEAN",
+            "defaultValue": true
+          }
+        ]
+      }
+    ],
+    "usages": [
+      {
+        "nodeId": "1:2",
+        "definitionId": "set",
+        "componentId": "active",
+        "properties": [
+          {
+            "name": "State",
+            "type": "VARIANT",
+            "value": "Active"
+          },
+          {
+            "name": "Badge#3:2",
+            "type": "BOOLEAN",
+            "value": false
+          }
+        ],
+        "overrides": [
+          {
+            "nodeId": "1:2",
+            "fields": [
+              "fills"
+            ]
+          }
+        ],
+        "omittedOverrides": 0,
+        "exposedIds": []
+      }
+    ],
+    "references": []
+  },
+  "prototype": {
+    "reactions": [
+      {
+        "nodeId": "1:2",
+        "trigger": {
+          "type": "ON_CLICK"
+        },
+        "actions": [
+          {
+            "type": "NODE",
+            "destinationId": "3:1",
+            "targetScope": "outside",
+            "navigation": "OVERLAY",
+            "transition": {
+              "type": "DISSOLVE",
+              "duration": 0.2,
+              "easing": {
+                "type": "EASE_IN"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

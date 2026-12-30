@@ -1,1 +1,7 @@
 .release/
+*.figdesign.json
+*.figdelta.json
+*.figma2unity.json
+!Tools~/Contracts/*.figdesign.json
+bridge.json
+bridge-token

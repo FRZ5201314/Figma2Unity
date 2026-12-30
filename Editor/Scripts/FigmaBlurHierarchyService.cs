@@ -13,6 +13,7 @@ namespace FigmaUiImporter.Editor
     /// </summary>
     internal static class FigmaBlurHierarchyService
     {
+        /// <summary>实时画面直接绑定 Image，只有烘焙和相机兼容模式需要额外的背景节点。</summary>
         public static bool SwitchMode(FigmaLayerBinding binding, FigmaBlurMode mode)
         {
             if (binding == null || !binding.HasBlurInfo)
@@ -20,8 +21,24 @@ namespace FigmaUiImporter.Editor
                 return false;
             }
 
+            var effect = binding.GetComponent<FigmaLayerEffect>();
+            if (mode == FigmaBlurMode.Dynamic && FigmaLayerEffect.SupportsBackdrop && binding.GetComponent<Image>())
+            {
+                Undo.RecordObject(binding, "Figma live blur");
+                RemoveBlurGroup(binding);
+                if (!effect) effect = Undo.AddComponent<FigmaLayerEffect>(binding.gameObject);
+                Undo.RecordObject(effect, "Figma live blur");
+                effect.Configure(effect.BlendMode, binding.BlurInfo.radius, binding.BlurInfo.coverageAlpha);
+                effect.enabled = true;
+                binding.SetBlurMode(mode);
+                MarkDirty(binding);
+                return true;
+            }
+
             if (mode == FigmaBlurMode.None)
             {
+                Undo.RecordObject(binding, "Figma blur off");
+                RemoveLiveBlur(effect);
                 RemoveBlurGroup(binding);
                 binding.SetBlurMode(FigmaBlurMode.None);
                 MarkDirty(binding);
@@ -40,6 +57,8 @@ namespace FigmaUiImporter.Editor
                 return false;
             }
 
+            // 烘焙失败时保留现有实时效果。
+            RemoveLiveBlur(effect);
             FigmaBackgroundBlur component = binding.BlurComponent;
             GameObject group = binding.BlurGroup;
             if (component == null || group == null)
@@ -52,6 +71,17 @@ namespace FigmaUiImporter.Editor
             binding.SetBlurMode(mode);
             MarkDirty(binding);
             return true;
+        }
+
+        private static void RemoveLiveBlur(FigmaLayerEffect effect)
+        {
+            if (!effect || effect.BlurRadius <= 0) return;
+            if (effect.BlendMode == FigmaBlendMode.Normal) Undo.DestroyObjectImmediate(effect);
+            else
+            {
+                Undo.RecordObject(effect, "Figma blur off");
+                effect.Configure(effect.BlendMode, 0);
+            }
         }
 
         private static void CreateBlurGroup(

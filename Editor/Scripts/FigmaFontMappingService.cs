@@ -27,8 +27,7 @@ namespace FigmaUiImporter.Editor
             mapping = ScriptableObject.CreateInstance<FigmaFontMappingAsset>();
             mapping.DefaultFont = FigmaTmpFontUtility.GetProjectDefaultFont();
             AssetDatabase.CreateAsset(mapping, GlobalMappingAssetPath);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
+            // CreateAsset 已写入新资源，无需连带保存工程中其他待编辑资产。
             return mapping;
         }
 
@@ -181,7 +180,12 @@ namespace FigmaUiImporter.Editor
             if ((result.AddedEntries > 0 || result.UpdatedEntries > 0) && EditorUtility.IsPersistent(mapping))
             {
                 EditorUtility.SetDirty(mapping);
-                AssetDatabase.SaveAssets();
+#if UNITY_2021_2_OR_NEWER
+                AssetDatabase.SaveAssetIfDirty(mapping);
+#else
+                // 老版本缺少单资源保存接口，保留用户决定保存的时机。
+                Debug.LogWarning(L("字体映射已更新，请在合适时手动保存工程资源。", "Font mapping updated. Save project assets when ready."), mapping);
+#endif
             }
 
             return result;

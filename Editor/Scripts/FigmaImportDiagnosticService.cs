@@ -94,6 +94,15 @@ namespace FigmaUiImporter.Editor
             {
                 ImportedLayerInfo layer = data.Layers[i];
                 NodeDto node = new NodeDto();
+                node.role = layer.Ui?.role;
+                node.sourceId = layer.Ui?.sourceId;
+                node.stateAssetPath = layer.StateAssetPath;
+                node.componentPath = layer.ComponentPath;
+                node.fontDecision = layer.FontDecision;
+                node.bindingKey = layer.Ui?.bindingKey;
+                node.percentOf = layer.Ui?.percentOf;
+                node.fallbackFontGuid = layer.Ui?.fallbackFontGuid;
+                node.designFont = layer.HasTextStyle ? layer.TextStyle.FontFamily + " " + layer.TextStyle.FontStyleName : null;
                 node.nodeId = layer.NodeId;
                 node.nodeName = layer.NodeName;
                 node.type = layer.NodeType;
@@ -242,6 +251,8 @@ namespace FigmaUiImporter.Editor
             public string reason;
             public string kind;
             public string assetPath;
+            public string bindingKey, percentOf, fallbackFontGuid, designFont;
+            public string role, sourceId, stateAssetPath, componentPath, fontDecision;
             public string unityObjectPath;
             public BoundsDto layoutBounds;
             public float backgroundBlurRadius;

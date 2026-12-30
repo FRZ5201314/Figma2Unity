@@ -17,6 +17,7 @@ namespace FigmaUiImporter
     {
         public bool enabled;
         public float radius;
+        public float coverageAlpha;
         public Vector4 cornerRadii;
         public Rect bounds;
         public Rect layoutBounds;
@@ -36,6 +37,9 @@ namespace FigmaUiImporter
         [SerializeField] private string nodeName;
         [SerializeField] private string nodeType;
         [SerializeField] private string assetPath;
+        [SerializeField] private string manifestPath;
+        /// <summary>共享图片无法反推页面，保留所属清单路径供离线转换与诊断使用。</summary>
+        public string ManifestPath => manifestPath;
         [SerializeField] private int siblingIndex;
         [SerializeField] private FigmaBlurMode blurMode = FigmaBlurMode.None;
         [SerializeField] private FigmaBlurLayerInfo blurInfo;
@@ -64,13 +68,14 @@ namespace FigmaUiImporter
             string layerNodeName,
             string layerNodeType,
             string layerAssetPath,
-            int layerSiblingIndex)
+            int layerSiblingIndex, string sourceManifest = null)
         {
             nodeId = layerNodeId ?? string.Empty;
             nodeName = layerNodeName ?? string.Empty;
             nodeType = layerNodeType ?? string.Empty;
             assetPath = layerAssetPath ?? string.Empty;
             siblingIndex = layerSiblingIndex;
+            manifestPath = sourceManifest;
         }
 
         public void SetBlurInfo(FigmaBlurLayerInfo info, FigmaBlurMode mode)

@@ -1,0 +1,91 @@
+{
+  "format": "figma-bridge.design",
+  "version": 1,
+  "exportedAt": "2026-12-22T00:00:00.000Z",
+  "source": {
+    "documentId": "demo-source",
+    "pageId": "0:1",
+    "nodeId": "1:1"
+  },
+  "nodes": [
+    {
+      "id": "1:1",
+      "parentId": "",
+      "type": "FRAME",
+      "name": "Demo",
+      "visible": true,
+      "bounds": {
+        "x": -8,
+        "y": 4,
+        "width": 8,
+        "height": 6
+      }
+    },
+    {
+      "id": "1:2",
+      "parentId": "1:1",
+      "type": "RECTANGLE",
+      "name": "Tile",
+      "visible": true,
+      "bounds": {
+        "x": -7,
+        "y": 6,
+        "width": 2,
+        "height": 2
+      }
+    }
+  ],
+  "design": {
+    "selectedNodeId": "1:1",
+    "selectedNodeName": "Demo",
+    "selectedNodeType": "FRAME",
+    "rootBounds": {
+      "x": -8,
+      "y": 4,
+      "width": 8,
+      "height": 6
+    },
+    "clipsContent": true,
+    "clipsContentVersion": 1,
+    "imageScale": 2,
+    "referenceImage": "",
+    "layers": [
+      {
+        "nodeId": "1:2",
+        "type": "RECTANGLE",
+        "nodeName": "Tile",
+        "kind": "image",
+        "image": "layers/1_2.png",
+        "bounds": {
+          "x": -7,
+          "y": 6,
+          "width": 2,
+          "height": 2
+        },
+        "layoutBounds": {
+          "x": -7,
+          "y": 6,
+          "width": 2,
+          "height": 2
+        },
+        "exportBounds": {
+          "x": -7,
+          "y": 6,
+          "width": 2,
+          "height": 2
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 4,
+        "textureHeight": 4,
+        "siblingIndex": 0
+      }
+    ]
+  },
+  "assets": [
+    {
+      "path": "layers/1_2.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAGUlEQVR4AWP8DwQMSICJAQ0wMaABJgY0AAAGXQQEOHaWpAAAAABJRU5ErkJggg=="
+    }
+  ]
+}

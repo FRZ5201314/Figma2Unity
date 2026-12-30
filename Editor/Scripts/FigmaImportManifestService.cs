@@ -21,6 +21,7 @@ namespace FigmaUiImporter.Editor
             manifest.selectedNodeId = selectedRoot.Id;
             manifest.selectedNodeName = selectedRoot.Name;
             manifest.selectedNodeType = selectedRoot.Type;
+            manifest.responsive = selectedRoot.Responsive;
             // version 用于区分旧 manifest（没有裁剪字段）和显式 false。
             manifest.clipsContentVersion = 1;
             manifest.clipsContent = selectedRoot.ClipsContent;
@@ -38,9 +39,16 @@ namespace FigmaUiImporter.Editor
                 ImportedLayerInfo layer = layers[i];
                 LayerDto dto = new LayerDto();
                 dto.nodeId = layer.NodeId;
+                dto.blendMode = layer.BlendMode;
+                dto.compositeGroups = layer.Groups;
+                dto.maskType = layer.MaskType;
                 dto.nodeName = layer.NodeName;
                 dto.type = layer.NodeType;
                 dto.kind = layer.IsTextLayer ? "text" : "image";
+                dto.ui = layer.Ui;
+                dto.anchorX = layer.AnchorX;
+                dto.anchorY = layer.AnchorY;
+                if (layer.Ui != null) manifest.recipeVersion = 1;
                 dto.image = MakeRelativeAssetPath(outputFolder, layer.AssetPath);
                 dto.text = layer.HasTextStyle ? ToTextDto(layer.TextStyle) : null;
                 dto.bounds = ToBoundsDto(layer.FigmaBounds);
@@ -53,6 +61,7 @@ namespace FigmaUiImporter.Editor
                     dto.backgroundBlur = new BackgroundBlurDto
                     {
                         radius = layer.BackgroundBlur.Radius,
+                        coverageAlpha = layer.BackgroundBlur.CoverageAlpha,
                         backdropNodeId = layer.BackgroundBlur.BackdropNodeId,
                         bounds = layer.BackgroundBlur.HasBounds
                             ? ToBoundsDto(layer.BackgroundBlur.Bounds)
@@ -93,6 +102,15 @@ namespace FigmaUiImporter.Editor
             return manifestPath;
         }
 
+        // 只识别受管图片字段。图层名和普通文字也可能以 @shared/ 开头。
+        internal static bool UsesSharedImages(string json)
+        {
+            bool Shared(string token) => token?.Trim().Replace('\\', '/').StartsWith(FigmaSharedAssets.Prefix, StringComparison.Ordinal) == true;
+            var manifest = JsonUtility.FromJson<ManifestDto>(json);
+            return Shared(manifest?.referenceImage) ||
+                manifest?.layers?.Exists(layer => Shared(layer?.image) || Shared(layer?.ui?.stateImage)) == true;
+        }
+
         public FigmaManifestRebuildData LoadForRebuild(string manifestPath)
         {
             string normalizedManifestPath = NormalizeManifestAssetPath(manifestPath);
@@ -102,7 +120,13 @@ namespace FigmaUiImporter.Editor
                 throw new FileNotFoundException(F("未找到 manifest 文件：{0}", "Manifest file not found: {0}", normalizedManifestPath));
             }
 
-            ManifestDto manifest = JsonUtility.FromJson<ManifestDto>(File.ReadAllText(fullPath));
+            return ParseManifest(normalizedManifestPath, File.ReadAllText(fullPath), null);
+        }
+
+        // 预检仅能读取已验证包中的图片，离线重建仍校验磁盘路径和内容。
+        internal FigmaManifestRebuildData ParseManifest(string normalizedManifestPath, string json, FigmaPreviewAssets preview)
+        {
+            ManifestDto manifest = JsonUtility.FromJson<ManifestDto>(json);
             if (manifest == null || string.IsNullOrEmpty(manifest.selectedNodeId))
             {
                 throw new InvalidOperationException(L("manifest 内容无效，缺少 selectedNodeId。", "Invalid manifest: selectedNodeId is missing."));
@@ -117,7 +141,7 @@ namespace FigmaUiImporter.Editor
             data.ManifestPath = normalizedManifestPath;
             data.OutputFolder = outputFolder;
             data.RootNode = CreateRootNode(manifest);
-            data.ReferenceAssetPath = ResolveAssetPath(outputFolder, manifest.referenceImage);
+            data.ReferenceAssetPath = ResolveAssetPath(outputFolder, manifest.referenceImage, preview);
 
             Rect rootExportBounds;
             data.ReferenceGeometry.HasExportBounds = TryToRect(manifest.rootExportBounds, out rootExportBounds);
@@ -130,7 +154,7 @@ namespace FigmaUiImporter.Editor
                     manifest.referenceTextureHeight);
             }
 
-            if (!string.IsNullOrEmpty(data.ReferenceAssetPath))
+            if (preview == null && !string.IsNullOrEmpty(data.ReferenceAssetPath))
             {
                 EnsureAssetFileExists(data.ReferenceAssetPath, L("参考图", "reference image"));
             }
@@ -145,14 +169,14 @@ namespace FigmaUiImporter.Editor
                         continue;
                     }
 
-                    ImportedLayerInfo layer = CreateLayerInfo(outputFolder, data.RootNode.AbsoluteBounds, dto, i);
+                    ImportedLayerInfo layer = CreateLayerInfo(outputFolder, data.RootNode.AbsoluteBounds, dto, i, preview);
                     if (string.Equals(layer.NodeId, data.RootNode.Id, StringComparison.Ordinal))
                     {
                         // 根节点是上下文背景，不应作为 blur 图层处理；兼容旧导出。
                         layer.BackgroundBlur = null;
                     }
 
-                    EnsureAssetFileExists(layer.AssetPath, L("切图", "slice"));
+                    if (preview == null) EnsureAssetFileExists(layer.AssetPath, L("切图", "slice"));
                     data.Layers.Add(layer);
                 }
             }
@@ -286,6 +310,8 @@ namespace FigmaUiImporter.Editor
             root.Name = manifest.selectedNodeName;
             root.Type = string.IsNullOrEmpty(manifest.selectedNodeType) ? "FRAME" : manifest.selectedNodeType;
             root.Visible = true;
+            root.Responsive = manifest.responsive;
+            root.LayerOpacity = manifest.hasLayerOpacity ? Mathf.Clamp01(manifest.layerOpacity) : 1f;
             // 旧 manifest 没有 clipsContentVersion，沿用历史行为：默认裁剪。
             root.ClipsContent = manifest.clipsContentVersion > 0 ? manifest.clipsContent : true;
             root.AbsoluteBounds = ToRect(manifest.rootBounds);
@@ -297,16 +323,34 @@ namespace FigmaUiImporter.Editor
             string outputFolder,
             Rect rootBounds,
             LayerDto dto,
-            int fallbackSiblingIndex)
+            int fallbackSiblingIndex, FigmaPreviewAssets preview = null)
         {
             ImportedLayerInfo layer = new ImportedLayerInfo();
             layer.NodeId = dto.nodeId;
+            layer.BlendMode = dto.blendMode;
+            layer.Groups = dto.compositeGroups;
+            layer.MaskType = dto.maskType;
+            layer.AnchorX = dto.anchorX;
+            layer.AnchorY = dto.anchorY;
             layer.NodeName = dto.nodeName;
             layer.NodeType = dto.type;
             layer.Kind = string.Equals(dto.kind, "text", StringComparison.OrdinalIgnoreCase) && dto.text != null
                 ? ImportedLayerKind.Text
                 : ImportedLayerKind.Image;
-            layer.AssetPath = ResolveAssetPath(outputFolder, dto.image);
+            layer.AssetPath = ResolveAssetPath(outputFolder, dto.image, preview);
+            if (!string.IsNullOrEmpty(dto.ui?.role))
+            {
+                dto.ui.Validate();
+                layer.Ui = dto.ui;
+                if (!string.IsNullOrEmpty(dto.ui.stateImage))
+                {
+                    string state = dto.ui.stateImage.Replace('\\', '/');
+                    if (!state.StartsWith("states/", StringComparison.Ordinal) && !state.StartsWith(FigmaSharedAssets.Prefix, StringComparison.Ordinal) || state.Contains("..") || state.Contains(":"))
+                        throw new InvalidOperationException("Invalid state path.");
+                    layer.StateAssetPath = ResolveAssetPath(outputFolder, state, preview);
+                    if (preview == null) EnsureAssetFileExists(layer.StateAssetPath, "state image");
+                }
+            }
             layer.TextStyle = dto.text != null ? ToTextStyle(dto.text) : null;
             layer.FigmaBounds = ToRect(dto.bounds);
 
@@ -328,6 +372,7 @@ namespace FigmaUiImporter.Editor
                 FigmaBackgroundBlurInfo blur = new FigmaBackgroundBlurInfo
                 {
                     Radius = dto.backgroundBlur.radius,
+                    CoverageAlpha = dto.backgroundBlur.coverageAlpha,
                     CornerRadii = corners != null
                         ? new Vector4(corners.topLeft, corners.topRight, corners.bottomRight, corners.bottomLeft)
                         : Vector4.zero,
@@ -372,17 +417,18 @@ namespace FigmaUiImporter.Editor
 
             if (layer.SizeDelta.x <= 0.01f || layer.SizeDelta.y <= 0.01f)
             {
+                // JsonUtility 会将旧包缺失的 unity 字段实例化为全零对象。
+                // 没有有效布局时用 Figma 边界同时还原尺寸与中心点。
                 layer.SizeDelta = new Vector2(layer.FigmaBounds.width, layer.FigmaBounds.height);
+                if (layer.AnchoredPosition == Vector2.zero)
+                {
+                    layer.AnchoredPosition = FigmaCoordinateUtility.ToUnityAnchoredPosition(rootBounds, layer.FigmaBounds);
+                }
             }
 
             if (layer.SizeDelta.x <= 0.01f || layer.SizeDelta.y <= 0.01f)
             {
                 throw new InvalidOperationException(F("manifest 中存在尺寸无效的切图：{0}", "Manifest contains a slice with an invalid size: {0}", layer.NodeName));
-            }
-
-            if (dto.unity == null)
-            {
-                layer.AnchoredPosition = FigmaCoordinateUtility.ToUnityAnchoredPosition(rootBounds, layer.FigmaBounds);
             }
 
             layer.UnityObjectPath = dto.unityObjectPath;
@@ -491,7 +537,7 @@ namespace FigmaUiImporter.Editor
             return new Vector2(dto.x, dto.y);
         }
 
-        private static string ResolveAssetPath(string outputFolder, string path)
+        private static string ResolveAssetPath(string outputFolder, string path, FigmaPreviewAssets preview = null)
         {
             if (string.IsNullOrWhiteSpace(path))
             {
@@ -499,8 +545,15 @@ namespace FigmaUiImporter.Editor
             }
 
             string normalized = path.Trim().Replace('\\', '/');
+            if (preview != null) return preview.Resolve(normalized);
+            if (normalized.StartsWith(FigmaSharedAssets.Prefix, StringComparison.Ordinal))
+                return FigmaSharedAssets.Resolve(outputFolder, normalized);
+            if (normalized.Contains("../") || normalized.Contains("/..") || normalized.Contains(":"))
+                throw new InvalidDataException("Invalid manifest image path.");
             if (normalized.StartsWith("Assets/", StringComparison.Ordinal) || string.Equals(normalized, "Assets", StringComparison.Ordinal))
             {
+                if (!normalized.StartsWith(outputFolder + "/", StringComparison.Ordinal))
+                    throw new InvalidDataException("Image outside page folder.");
                 return normalized;
             }
 
@@ -523,6 +576,7 @@ namespace FigmaUiImporter.Editor
             }
 
             string normalized = path.Trim().Replace('\\', '/');
+            if (normalized.Contains("../") || normalized.Contains("/..")) throw new InvalidDataException("Invalid manifest location.");
             if (normalized.StartsWith("Assets/", StringComparison.Ordinal) || string.Equals(normalized, "Assets", StringComparison.Ordinal))
             {
                 return normalized;
@@ -559,11 +613,17 @@ namespace FigmaUiImporter.Editor
         [Serializable]
         private sealed class ManifestDto
         {
+            public int recipeVersion;
+            public string[] excludedNodeIds;
+            public string bakedBackgroundThrough;
             public string fileKey;
             public float imageScale;
             public string selectedNodeId;
             public string selectedNodeName;
             public string selectedNodeType;
+            public bool responsive;
+            public bool hasLayerOpacity;
+            public float layerOpacity;
             public bool clipsContent;
             public int clipsContentVersion;
             public string containerSliceStrategy;
@@ -585,7 +645,12 @@ namespace FigmaUiImporter.Editor
             public string nodeName;
             public string type;
             public string kind;
+            public string blendMode;
+            public string maskType;
+            public FigmaCompositeGroup[] compositeGroups;
             public string image;
+            public FigmaLayerUi ui;
+            public string anchorX, anchorY;
             public TextDto text;
             public BoundsDto bounds;
             public BoundsDto layoutBounds;
@@ -603,6 +668,7 @@ namespace FigmaUiImporter.Editor
         private sealed class BackgroundBlurDto
         {
             public float radius;
+            public float coverageAlpha;
             public CornerRadiusDto cornerRadius;
             public string backdropNodeId;
             public BoundsDto bounds;

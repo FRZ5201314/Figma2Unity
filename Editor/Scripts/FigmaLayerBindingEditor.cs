@@ -68,7 +68,9 @@ namespace FigmaUiImporter.Editor
                     status = L("当前：烘焙模糊", "Current: Baked Blur");
                     break;
                 case FigmaBlurMode.Dynamic:
-                    status = L("当前：动态模糊（Camera.main）", "Current: Dynamic Blur (Camera.main)");
+                    status = binding.BlurComponent
+                        ? L("当前：动态模糊（相机）", "Current: Dynamic Blur (Camera)")
+                        : L("当前：动态模糊（实时画面）", "Current: Dynamic Blur (Live backdrop)");
                     break;
                 default:
                     status = L("当前：不使用模糊", "Current: No Blur");
@@ -77,7 +79,15 @@ namespace FigmaUiImporter.Editor
 
             EditorGUILayout.HelpBox(status, MessageType.None);
 
-            if (binding.BlurMode == FigmaBlurMode.Dynamic && Camera.main == null)
+            if (binding.BlurMode == FigmaBlurMode.Dynamic && !binding.BlurComponent && FigmaLayerEffect.IsUniversal)
+                EditorGUILayout.HelpBox(L("URP 需要在相机使用的 Universal Renderer 上添加 Figma Backdrop Feature。背景不可用时显示原切图。",
+                    "URP requires Figma Backdrop Feature on the active Universal Renderer. Missing input displays the source image."), MessageType.Info);
+            if (binding.BlurMode == FigmaBlurMode.Dynamic && !binding.BlurComponent && !FigmaLayerEffect.SupportsBackdrop)
+            {
+                EditorGUILayout.HelpBox(L("当前管线不支持实时画面采样。请切换模糊模式或重新导入。",
+                    "Live sampling is unavailable in this pipeline. Switch the blur mode or reimport."), MessageType.Warning);
+            }
+            if (binding.BlurMode == FigmaBlurMode.Dynamic && binding.BlurComponent && Camera.main == null)
             {
                 EditorGUILayout.HelpBox(
                     L("动态模糊使用 Camera.main；当前场景没有 MainCamera 标记的相机，运行时会回退为无实时背景。",

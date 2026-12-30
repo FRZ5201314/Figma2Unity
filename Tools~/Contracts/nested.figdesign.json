@@ -1,0 +1,308 @@
+{
+  "format": "figma-bridge.design",
+  "version": 1,
+  "exportedAt": "2026-12-22T00:00:00.000Z",
+  "source": {
+    "documentId": "demo-groups",
+    "pageId": "0:1",
+    "nodeId": "1:1"
+  },
+  "nodes": [
+    {
+      "id": "1:1",
+      "parentId": "",
+      "name": "Nested",
+      "type": "FRAME",
+      "visible": true,
+      "opacity": 1,
+      "blendMode": "NORMAL",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 96,
+        "height": 64
+      }
+    },
+    {
+      "id": "1:2",
+      "parentId": "1:1",
+      "name": "Black",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 96,
+        "height": 64
+      }
+    },
+    {
+      "id": "1:3",
+      "parentId": "1:1",
+      "name": "Left",
+      "type": "GROUP",
+      "visible": true,
+      "opacity": 0.5,
+      "blendMode": "NORMAL",
+      "bounds": {
+        "x": 4,
+        "y": 4,
+        "width": 56,
+        "height": 56
+      }
+    },
+    {
+      "id": "1:4",
+      "parentId": "1:3",
+      "name": "Red",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 4,
+        "y": 4,
+        "width": 56,
+        "height": 56
+      }
+    },
+    {
+      "id": "1:5",
+      "parentId": "1:3",
+      "name": "Inner",
+      "type": "GROUP",
+      "visible": true,
+      "opacity": 0.5,
+      "blendMode": "SCREEN",
+      "bounds": {
+        "x": 12,
+        "y": 12,
+        "width": 40,
+        "height": 40
+      }
+    },
+    {
+      "id": "1:6",
+      "parentId": "1:5",
+      "name": "Green",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 12,
+        "y": 12,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "id": "1:7",
+      "parentId": "1:5",
+      "name": "Blue",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 20,
+        "y": 20,
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "id": "1:8",
+      "parentId": "1:1",
+      "name": "Right",
+      "type": "GROUP",
+      "visible": true,
+      "opacity": 0.75,
+      "blendMode": "NORMAL",
+      "bounds": {
+        "x": 64,
+        "y": 8,
+        "width": 24,
+        "height": 48
+      }
+    },
+    {
+      "id": "1:9",
+      "parentId": "1:8",
+      "name": "Yellow",
+      "type": "RECTANGLE",
+      "visible": true,
+      "opacity": 1,
+      "bounds": {
+        "x": 64,
+        "y": 8,
+        "width": 24,
+        "height": 48
+      }
+    }
+  ],
+  "design": {
+    "selectedNodeId": "1:1",
+    "selectedNodeName": "Nested",
+    "selectedNodeType": "FRAME",
+    "rootBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 96,
+      "height": 64
+    },
+    "imageScale": 1,
+    "referenceImage": "reference.png",
+    "layers": [
+      {
+        "nodeId": "1:2",
+        "nodeName": "Black",
+        "type": "RECTANGLE",
+        "image": "layers/2.png",
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 64
+        },
+        "exportBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 64
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 96,
+        "textureHeight": 64
+      },
+      {
+        "nodeId": "1:4",
+        "nodeName": "Red",
+        "type": "RECTANGLE",
+        "image": "layers/4.png",
+        "bounds": {
+          "x": 4,
+          "y": 4,
+          "width": 56,
+          "height": 56
+        },
+        "exportBounds": {
+          "x": 4,
+          "y": 4,
+          "width": 56,
+          "height": 56
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 56,
+        "textureHeight": 56,
+        "compositePath": [
+          "1:3"
+        ]
+      },
+      {
+        "nodeId": "1:6",
+        "nodeName": "Green",
+        "type": "RECTANGLE",
+        "image": "layers/6.png",
+        "bounds": {
+          "x": 12,
+          "y": 12,
+          "width": 32,
+          "height": 32
+        },
+        "exportBounds": {
+          "x": 12,
+          "y": 12,
+          "width": 32,
+          "height": 32
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 32,
+        "textureHeight": 32,
+        "compositePath": [
+          "1:3",
+          "1:5"
+        ]
+      },
+      {
+        "nodeId": "1:7",
+        "nodeName": "Blue",
+        "type": "RECTANGLE",
+        "image": "layers/7.png",
+        "bounds": {
+          "x": 20,
+          "y": 20,
+          "width": 32,
+          "height": 32
+        },
+        "exportBounds": {
+          "x": 20,
+          "y": 20,
+          "width": 32,
+          "height": 32
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 32,
+        "textureHeight": 32,
+        "compositePath": [
+          "1:3",
+          "1:5"
+        ]
+      },
+      {
+        "nodeId": "1:9",
+        "nodeName": "Yellow",
+        "type": "RECTANGLE",
+        "image": "layers/9.png",
+        "bounds": {
+          "x": 64,
+          "y": 8,
+          "width": 24,
+          "height": 48
+        },
+        "exportBounds": {
+          "x": 64,
+          "y": 8,
+          "width": 24,
+          "height": 48
+        },
+        "exportBoundsExact": true,
+        "textureWidth": 24,
+        "textureHeight": 48,
+        "compositePath": [
+          "1:8"
+        ]
+      }
+    ]
+  },
+  "assets": [
+    {
+      "path": "layers/2.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAYAAADlNHIOAAAAkUlEQVR4Ae3BQQEAMAyEMHb+PXcy+JA84IhmRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1YhqRDWiGlGNqEZUI6oR1QdTDAF/aJED7wAAAABJRU5ErkJggg=="
+    },
+    {
+      "path": "layers/4.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAYAAACohjseAAAAbElEQVR4Ad3BAQEAAAiAIPP/sF7VD2EWjjCJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJkziJe3D6AjcWQVuZAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "layers/6.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAARElEQVR4AcXBAQEAAAiAIPP/sF7VDGFYjpDEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhJ7uTYCBxL2UNwAAAAASUVORK5CYII="
+    },
+    {
+      "path": "layers/7.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAARElEQVR4AcXBAQEAAAiAIPP/sF7VDGFgj5DEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhJ7uG4CB89ma0sAAAAASUVORK5CYII="
+    },
+    {
+      "path": "layers/9.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAwCAYAAAALiLqjAAAAW0lEQVR4AbXBAQEAAAiAIPP/sF7VCmF2OUISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYlJTGISk5jEJCYxiUlMYhKTmMQkJjGJSUxiEpOYxCQmMYlJ7AEAmgLva6BzDAAAAABJRU5ErkJggg=="
+    },
+    {
+      "path": "reference.png",
+      "mimeType": "image/png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAGAAAABACAYAAADlNHIOAAAAx0lEQVR4Ae3BsU0DAQAEweX0FbkmIhdERE3fEuQECEuGBbMzT8Ab0YyoRlQjqoMPnnlsr/wuI6oR1Yjq4J97eeFbXa98akQ1ohpRHdzqguvkoYyoRlQjqhHViGpENaI6uLfzguvkLxlRjahGVCOqEdWIakQ1ohpRjahGVCOqEdWIakQ1ohpRjahGVCOqEdWIakR1cKuT3NGIakQ1ohpRjahGVCOqg7s7ydeNqEZUI6qDf+56RTWiGlGNqA4+eCU/aUQ1ohpRvQNNTgppLJOJSwAAAABJRU5ErkJggg=="
+    }
+  ]
+}

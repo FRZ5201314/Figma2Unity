@@ -10,6 +10,7 @@ using static FigmaUiImporter.Editor.FigmaLocalization;
 
 namespace FigmaUiImporter.Editor
 {
+    /// <summary>统一管理设计包、网络导入、导入记录与字体映射的编辑器窗口。</summary>
     public sealed class FigmaUiImporterWindow : EditorWindow
     {
         private const string PrefToken = "FigmaUiImporter.Token";
@@ -33,15 +34,11 @@ namespace FigmaUiImporter.Editor
         private const int SliceWarningThreshold = 80;
         private const int LargePluginPackageAssetThreshold = 120;
         private const long LargePluginPackageSizeBytes = 80L * 1024L * 1024L;
-        private const float DefaultWindowWidth = 1180f;
-        private const float DefaultWindowHeight = 640f;
-        private const float MinWindowWidth = 1180f;
-        private const float MinWindowHeight = 560f;
+        private const float DefaultWindowWidth = 1000f;
+        private const float DefaultWindowHeight = 700f;
+        private const float MinWindowWidth = 440f;
+        private const float MinWindowHeight = 400f;
         private const float MaxWindowSize = 10000f;
-        private const float LeftColumnWidth = 360f;
-        private const float CenterColumnWidth = 410f;
-        private const float FontColumnWidth = LeftColumnWidth;
-        private const float ColumnSpacing = 4f;
         private const string PrefWindowSized = "FigmaUiImporter.WindowSized";
         private const float SectionSpacing = 8f;
         private const float PageTreeHeight = 160f;
@@ -49,7 +46,7 @@ namespace FigmaUiImporter.Editor
         private const float LogPanelMinHeight = 84f;
         private const float StatusMessageMaxHeight = 44f;
         private const float ErrorMessageMaxHeight = 56f;
-        private const float StatusMessageContentWidth = CenterColumnWidth - 36f;
+        private const float StatusMessageContentWidth = 362f;
 
         private static string[] SliceModeLabels
         {
@@ -86,7 +83,8 @@ namespace FigmaUiImporter.Editor
                 {
                     L("图片：文字也按 PNG 导入", "Image: import text as PNG"),
                     L("TextMeshPro：尽量转为可编辑文本", "TextMeshPro: editable when possible"),
-                    L("智能：普通文本转 TMP，复杂文本用图片", "Smart: TMP for simple text, PNG for complex")
+                    L("智能：普通文本转 TMP，复杂文本用图片", "Smart: TMP for simple text, PNG for complex"),
+                    L("验证字体和字形后转 TMP", "Verified fonts and glyphs")
                 };
             }
         }
@@ -111,7 +109,10 @@ namespace FigmaUiImporter.Editor
                 {
                     L("无模糊（默认，按节点按钮切换）", "None (default; switch per node)"),
                     L("烘焙贴图（导入时生成）", "Baked texture (generated on import)"),
-                    L("动态模糊（运行时 Camera.main）", "Dynamic (runtime, Camera.main)")
+                    FigmaLayerEffect.IsUniversal ? L("动态模糊（URP 共享背景）", "Dynamic (URP shared backdrop)") :
+                    FigmaLayerEffect.SupportsBackdrop
+                        ? L("动态模糊（实时画面与下层 UI）", "Dynamic (scene and preceding UI)")
+                        : L("动态模糊（相机兼容模式）", "Dynamic (camera fallback)")
                 };
             }
         }
@@ -162,6 +163,7 @@ namespace FigmaUiImporter.Editor
         private SerializedProperty _fontEntriesProperty;
         private GUIStyle _importedManifestButtonStyle;
 
+        /// <summary>打开设计包导入面板。</summary>
         [MenuItem("Tools/Figma2Unity")]
         public static void Open()
         {
@@ -200,7 +202,7 @@ namespace FigmaUiImporter.Editor
             _prefabFolder = EditorPrefs.GetString(PrefPrefabFolder, "Assets/FigmaImports/Prefabs");
             _ignoreSslCertificateErrors = EditorPrefs.GetBool(PrefIgnoreSslCertificateErrors, false);
             _preferCachedFile = EditorPrefs.GetBool(PrefPreferCachedFile, true);
-            _status = L("等待加载 Figma 文件。", "Waiting to load a Figma file.");
+            _status = L("等待导入", "Ready to import");
             BindFontMappingAsset();
             RefreshImportedManifests(false);
         }
@@ -210,7 +212,7 @@ namespace FigmaUiImporter.Editor
             minSize = new Vector2(MinWindowWidth, MinWindowHeight);
             maxSize = new Vector2(MaxWindowSize, MaxWindowSize);
 
-            // Apply the comfortable default once, or when the saved layout is below the usable minimum.
+            // 保留用户保存的停靠尺寸，仅首次打开或窗口过小时使用默认值。
             bool needsDefault = !EditorPrefs.GetBool(PrefWindowSized, false)
                 || position.width < MinWindowWidth
                 || position.height < MinWindowHeight;
@@ -243,34 +245,89 @@ namespace FigmaUiImporter.Editor
             }
         }
 
+        private int _workspace;
+        private Vector2 _workspaceScroll;
+
         private void OnGUI()
         {
-            BindFontMappingAsset();
+            EditorGUI.DrawRect(new Rect(0, 0, position.width, position.height), FigmaWorkspaceGui.Canvas);
+            FigmaWorkspaceGui.Header("Figma2Unity", L("设计包导入与资源管理", "Design import and assets"), true, _isBusy);
+            int next = FigmaWorkspaceGui.Tabs(_workspace, new[] {
+                L("设计包", "Design package"), L("在线导入", "REST API"),
+                L("导入历史", "History"), L("字体映射", "Fonts") });
+            if (next != _workspace)
+            {
+                _workspace = next;
+                _workspaceScroll = Vector2.zero;
+                GUI.FocusControl(null);
+                Repaint();
+            }
 
-            EditorGUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
-            EditorGUILayout.BeginVertical(GUILayout.Width(LeftColumnWidth), GUILayout.ExpandHeight(true));
-            DrawNetworkColumn();
+            float labels = EditorGUIUtility.labelWidth;
+            bool wide = position.width >= 845f;
+            EditorGUIUtility.labelWidth = FigmaLocalization.IsEnglish ? 162f : 125f;
+            _workspaceScroll = EditorGUILayout.BeginScrollView(_workspaceScroll, false, false);
+            GUILayout.Space(12);
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(14);
+            EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            if (_workspace == 3)
+            {
+                BindFontMappingAsset();
+                DrawFontMappingPanel();
+            }
+            else if (_workspace == 2)
+            {
+                DrawImportedManifestsPanel();
+            }
+            else
+            {
+                // 宽窗口同时查看来源和输出，停靠后的窄窗口按操作顺序纵向排列。
+                if (wide)
+                {
+                    EditorGUILayout.BeginHorizontal();
+                    EditorGUILayout.BeginVertical(GUILayout.Width(Mathf.Clamp(position.width * .42f, 362, 560)),
+                        GUILayout.ExpandHeight(true));
+                }
+                if (_workspace == 0)
+                {
+                    DrawLocalImportActions();
+                    AddSectionSpacing();
+                    DrawQualityPreset();
+                }
+                else DrawNetworkColumn();
+                if (wide)
+                {
+                    AddSectionSpacing();
+                    DrawStatus();
+                    EditorGUILayout.EndVertical();
+                    GUILayout.Space(12);
+                    EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+                }
+                else AddSectionSpacing();
+                DrawSharedSettings();
+                if (wide)
+                {
+                    EditorGUILayout.EndVertical();
+                    EditorGUILayout.EndHorizontal();
+                }
+            }
+            if (_workspace >= 2 || !wide)
+            {
+                AddSectionSpacing();
+                DrawStatus();
+            }
             EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space(ColumnSpacing);
-            EditorGUILayout.BeginVertical(
-                GUILayout.MinWidth(CenterColumnWidth),
-                GUILayout.ExpandWidth(true),
-                GUILayout.ExpandHeight(true));
-            DrawLocalColumn();
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space(ColumnSpacing);
-            EditorGUILayout.BeginVertical(GUILayout.Width(FontColumnWidth), GUILayout.ExpandHeight(true));
-            DrawFontMappingPanel();
-            EditorGUILayout.EndVertical();
+            GUILayout.Space(14);
             EditorGUILayout.EndHorizontal();
+            GUILayout.Space(12);
+            EditorGUILayout.EndScrollView();
+            EditorGUIUtility.labelWidth = labels;
         }
 
         private static void BeginSection(string title, params GUILayoutOption[] options)
         {
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox, options);
-            EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
+            FigmaWorkspaceGui.BeginPanel(title, options);
         }
 
         private static void EndSection()
@@ -286,10 +343,7 @@ namespace FigmaUiImporter.Editor
         private void BindFontMappingAsset()
         {
             FigmaFontMappingAsset mapping = AssetDatabase.LoadAssetAtPath<FigmaFontMappingAsset>(FigmaFontMappingService.GlobalMappingAssetPath);
-            if (mapping == null)
-            {
-                mapping = FigmaFontMappingService.GetOrCreateGlobalMapping();
-            }
+            // 浏览面板不创建资产。首次写入留给明确创建映射或确认导入。
 
             if (_fontMapping != mapping)
             {
@@ -311,17 +365,6 @@ namespace FigmaUiImporter.Editor
             DrawNetworkImportActions();
             AddSectionSpacing();
             DrawSelectionTree();
-            AddSectionSpacing();
-            DrawImportedManifestsPanel();
-        }
-
-        private void DrawLocalColumn()
-        {
-            DrawSharedSettings();
-            AddSectionSpacing();
-            DrawLocalImportActions();
-            AddSectionSpacing();
-            DrawStatus();
         }
 
         private void DrawRestConnectionSettings()
@@ -345,7 +388,7 @@ namespace FigmaUiImporter.Editor
         {
             using (new EditorGUI.DisabledScope(_isBusy))
             {
-                BeginSection(L("通用输出", "Output"));
+                BeginSection(L("导入目标", "Destination"));
                 EditorGUILayout.BeginHorizontal();
                 _outputFolder = EditorGUILayout.TextField(L("输出资源目录", "Output Folder"), _outputFolder);
                 if (GUILayout.Button(L("选择", "Select"), GUILayout.Width(56f)))
@@ -358,20 +401,28 @@ namespace FigmaUiImporter.Editor
                 EndSection();
 
                 AddSectionSpacing();
-                BeginSection(L("通用导入设置", "Import Settings"));
-                _sliceMode = (FigmaSliceMode)EditorGUILayout.Popup(L("切图模式", "Slice Mode"), (int)_sliceMode, SliceModeLabels);
-                using (new EditorGUI.DisabledScope(_sliceMode != FigmaSliceMode.ExportSettingsThenAutoSlice))
+                BeginSection(L("图层与显示", "Layers and appearance"));
+                // 离线包的切图、容器与倍率已在设计端确定，只有 REST 导入时才可调整。
+                if (_workspace == 1)
                 {
-                    _containerSliceStrategy = (FigmaContainerSliceStrategy)EditorGUILayout.Popup(L("容器处理策略", "Container Strategy"), (int)_containerSliceStrategy, ContainerSliceStrategyLabels);
+                    _sliceMode = (FigmaSliceMode)EditorGUILayout.Popup(L("切图模式", "Slice Mode"), (int)_sliceMode, SliceModeLabels);
+                    using (new EditorGUI.DisabledScope(_sliceMode != FigmaSliceMode.ExportSettingsThenAutoSlice))
+                    {
+                        _containerSliceStrategy = (FigmaContainerSliceStrategy)EditorGUILayout.Popup(L("容器处理策略", "Container Strategy"), (int)_containerSliceStrategy, ContainerSliceStrategyLabels);
+                    }
+                    _imageScale = Mathf.Clamp(EditorGUILayout.FloatField(L("图片倍率", "Image Scale"), _imageScale), 0.01f, 4f);
                 }
-
+                else
+                {
+                    EditorGUILayout.LabelField(L("切图方式和图片倍率由设计包提供。", "Slicing and scale come from the design package."), EditorStyles.wordWrappedMiniLabel);
+                    GUILayout.Space(5);
+                }
                 _textImportMode = (FigmaTextImportMode)EditorGUILayout.Popup(L("文本导入模式", "Text Mode"), (int)_textImportMode, TextImportModeLabels);
                 _fontMapping = AssetDatabase.LoadAssetAtPath<FigmaFontMappingAsset>(FigmaFontMappingService.GlobalMappingAssetPath);
                 using (new EditorGUI.DisabledScope(true))
                 {
                     EditorGUILayout.ObjectField(L("全局字体映射", "Global Font Mapping"), _fontMapping, typeof(FigmaFontMappingAsset), false);
                 }
-                _imageScale = Mathf.Clamp(EditorGUILayout.FloatField(L("图片倍率", "Image Scale"), _imageScale), 0.01f, 4f);
                 _compressionMode = (TextureImporterCompressionMode)EditorGUILayout.Popup(
                     L("纹理压缩", "Texture Compression"),
                     (int)_compressionMode,
@@ -380,6 +431,15 @@ namespace FigmaUiImporter.Editor
                     L("背景模糊模式", "Background Blur Mode"),
                     (int)_backgroundBlurMode,
                     BackgroundBlurModeLabels);
+                EditorGUILayout.LabelField(L("原位捕获的模糊已包含背景。分离模式的图层才使用此设置。",
+                    "Captured blur already includes its backdrop. This setting applies to separate effects."), EditorStyles.wordWrappedMiniLabel);
+                GUILayout.Space(5);
+                if (_backgroundBlurMode == FigmaBackgroundBlurMode.Dynamic)
+                    EditorGUILayout.HelpBox(FigmaLayerEffect.IsUniversal
+                        ? L("请在当前 Universal Renderer 中添加 Figma Backdrop Feature。相机画布读取不透明场景，Overlay 读取透明物体后的画面。关闭参考图。", "Add Figma Backdrop Feature to the active Universal Renderer. Camera canvases read opaque geometry. Overlay includes camera transparents. Disable the reference.")
+                        : FigmaLayerEffect.SupportsBackdrop
+                        ? L("每块玻璃读取一次当前画面。建议关闭参考图以免捕获原稿。", "Each panel samples the current frame. Turn off the reference to avoid capturing it.")
+                        : L("相机模式需要背景切图和主相机，无法采集同画布 UI。", "Camera mode requires a backdrop slice and a main camera. Same-canvas UI is excluded."), MessageType.Info);
                 _createReference = EditorGUILayout.Toggle(L("创建参考图", "Create Reference Image"), _createReference);
                 using (new EditorGUI.DisabledScope(!_createReference))
                 {
@@ -390,8 +450,11 @@ namespace FigmaUiImporter.Editor
                 EndSection();
 
                 AddSectionSpacing();
-                BeginSection(L("输出选项", "Output Options"));
-                _overwriteExisting = EditorGUILayout.Toggle(L("覆盖同名场景根节点 / Prefab", "Overwrite scene root / Prefab"), _overwriteExisting);
+                BeginSection(L("Prefab 与覆盖", "Prefab and overwrite"));
+                _overwriteExisting = EditorGUILayout.Toggle(L("覆盖同名目标", "Overwrite root / Prefab"), _overwriteExisting);
+                if (_overwriteExisting)
+                    EditorGUILayout.HelpBox(L("覆盖已开启，请核对已有目标。受保护的变更仍会中止导入。",
+                        "Overwrite is on. Check existing targets. Protected changes still block import."), MessageType.Warning);
                 _savePrefab = EditorGUILayout.Toggle(L("保存为 Prefab", "Save as Prefab"), _savePrefab);
                 using (new EditorGUI.DisabledScope(!_savePrefab))
                 {
@@ -439,22 +502,89 @@ namespace FigmaUiImporter.Editor
             EndSection();
         }
 
+        private void DrawQualityPreset()
+        {
+            BeginSection(L("静态还原", "Static artwork"));
+            EditorGUILayout.LabelField(L("将文字保留为图片，不压缩纹理，关闭图片射线和额外模糊。参考图透明度设为 0，便于检查半透明叠加。",
+                "Use uncompressed image layers and baked text. Disable image raycasts and extra blur. Set reference alpha to zero to check transparency."), EditorStyles.wordWrappedLabel);
+            GUILayout.Space(6);
+            bool matches = _textImportMode == FigmaTextImportMode.Image && _compressionMode == TextureImporterCompressionMode.None &&
+                _disableRaycastTarget && _backgroundBlurMode == FigmaBackgroundBlurMode.None && _referenceAlpha == 0f;
+            using (new EditorGUI.DisabledScope(_isBusy || matches))
+                if (GUILayout.Button(matches ? L("已应用", "Applied") : L("应用静态还原设置", "Apply static settings"), GUILayout.Height(25)))
+                {
+                    _textImportMode = FigmaTextImportMode.Image;
+                    _compressionMode = TextureImporterCompressionMode.None;
+                    _disableRaycastTarget = true;
+                    _backgroundBlurMode = FigmaBackgroundBlurMode.None;
+                    _referenceAlpha = 0f;
+                    GUI.FocusControl(null);
+                }
+            EndSection();
+        }
+
+        /// <summary>拖放只接受一个现有 JSON 文件，格式和版本由导入器校验。</summary>
+        internal static string DroppedPackage(string[] paths)
+        {
+            if (paths == null || paths.Length != 1) return null;
+            string path = paths[0];
+            return !string.IsNullOrEmpty(path) && path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) &&
+                File.Exists(path) ? path : null;
+        }
+
         private void DrawLocalImportActions()
         {
-            BeginSection(L("本地导入（Figma 插件包）", "Local Import (Figma Plugin Package)"));
+            BeginSection(L("本地设计包", "Local design package"));
             using (new EditorGUI.DisabledScope(_isBusy))
             {
-                if (GUILayout.Button(L("导入 .figma2unity.json", "Import .figma2unity.json"), GUILayout.Height(30f)))
+                var zone = GUILayoutUtility.GetRect(1, 108, GUILayout.ExpandWidth(true));
+                var e = Event.current;
+                bool over = !_isBusy && zone.Contains(e.mousePosition) &&
+                    (e.type == EventType.DragUpdated || e.type == EventType.DragPerform);
+                EditorGUI.DrawRect(zone, over ? FigmaWorkspaceGui.Canvas : FigmaWorkspaceGui.Tint);
+                float cx = zone.center.x, y = zone.y + 17;
+                var accent = FigmaWorkspaceGui.Accent;
+                // 使用编辑器图元绘制导入箭头，适应不同系统字体和语言。
+                if (e.type == EventType.Repaint)
                 {
-                    ImportFromPluginPackage();
+                    var old = Handles.color;
+                    Handles.color = accent;
+                    Handles.DrawAAPolyLine(3f, new Vector3(cx, y), new Vector3(cx, y + 15));
+                    Handles.DrawAAPolyLine(3f, new Vector3(cx - 7, y + 9), new Vector3(cx, y + 16), new Vector3(cx + 7, y + 9));
+                    Handles.DrawAAPolyLine(3f, new Vector3(cx - 12, y + 16), new Vector3(cx - 12, y + 23),
+                        new Vector3(cx + 12, y + 23), new Vector3(cx + 12, y + 16));
+                    Handles.color = old;
                 }
+                FigmaWorkspaceGui.Label(new Rect(zone.x, zone.y + 47, zone.width, 22),
+                    L("拖入一个设计包", "Drop a design package here"), FigmaWorkspaceGui.Ink, 14, true, true);
+                FigmaWorkspaceGui.Label(new Rect(zone.x, zone.y + 72, zone.width, 17),
+                    ".figdesign.json    /    .figma2unity.json", FigmaWorkspaceGui.Muted, 11, false, true);
+                if (over)
+                {
+                    string path = DroppedPackage(DragAndDrop.paths);
+                    bool valid = path != null;
+                    DragAndDrop.visualMode = valid ? DragAndDropVisualMode.Copy : DragAndDropVisualMode.Rejected;
+                    if (valid && e.type == EventType.DragPerform)
+                    {
+                        DragAndDrop.AcceptDrag();
+                        // 拖放与文件选择沿用同一校验、确认和覆盖保护。
+                        EditorApplication.delayCall += () => { if (this && !_isBusy) ImportFromPluginPackage(path); };
+                    }
+                    e.Use();
+                }
+                GUILayout.Space(9);
+                if (FigmaWorkspaceGui.Primary(L("选择设计包…", "Choose design package…"), 34))
+                    ImportFromPluginPackage();
+                GUILayout.Space(5);
+                EditorGUILayout.LabelField(L("写入前可核对目标、切图数量与字体。", "Review the target and package details before importing."),
+                    EditorStyles.wordWrappedMiniLabel);
             }
             EndSection();
         }
 
         private void DrawImportedManifestsPanel()
         {
-            BeginSection(L("本地重建（已导入项目）", "Local Rebuild (Imported Projects)"), GUILayout.ExpandHeight(true));
+            BeginSection(L("从导入记录重建", "Rebuild from history"), GUILayout.ExpandHeight(true));
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField(L("点击项目从 manifest 重建场景", "Click a project to rebuild from its manifest"), EditorStyles.miniLabel);
             using (new EditorGUI.DisabledScope(_isBusy))
@@ -686,24 +816,7 @@ namespace FigmaUiImporter.Editor
 
         private void DrawFontMappingPanel()
         {
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox, GUILayout.ExpandHeight(true));
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField(L("字体映射", "Font Mapping"), EditorStyles.boldLabel);
-            GUILayout.FlexibleSpace();
-            GUIContent languageButton = new GUIContent(
-                FigmaLocalization.IsEnglish ? "中文" : "English",
-                L("切换界面语言", "Switch interface language"));
-            using (new EditorGUI.DisabledScope(_isBusy))
-            {
-                if (GUILayout.Button(languageButton, EditorStyles.miniButton, GUILayout.Width(64f)))
-                {
-                    FigmaLocalization.ToggleLanguage();
-                    Repaint();
-                }
-            }
-
-            EditorGUILayout.EndHorizontal();
-
+            BeginSection(L("项目字体映射", "Project fonts"), GUILayout.ExpandHeight(true));
             if (_fontMapping == null || _fontMappingSerializedObject == null)
             {
                 EditorGUILayout.HelpBox(L("未找到全局字体映射。", "Global font mapping not found."), MessageType.Warning);
@@ -904,7 +1017,7 @@ namespace FigmaUiImporter.Editor
 
         private void DrawStatus()
         {
-            BeginSection(L("状态", "Status"), GUILayout.ExpandHeight(true));
+            BeginSection(L("任务与日志", "Activity"), GUILayout.ExpandHeight(true));
             if (_progress >= 0f)
             {
                 Rect rect = GUILayoutUtility.GetRect(1f, 20f, GUILayout.ExpandWidth(true));
@@ -924,14 +1037,14 @@ namespace FigmaUiImporter.Editor
                 DrawBoundedHelpBox(ref _errorMessageScroll, _error, MessageType.Error, ErrorMessageMaxHeight);
             }
 
-            EditorGUILayout.LabelField(L("日志", "Log"), EditorStyles.boldLabel);
+            GUILayout.Space(6);
             EditorGUILayout.BeginVertical(
                 EditorStyles.helpBox,
                 GUILayout.MinHeight(LogPanelMinHeight),
                 GUILayout.ExpandHeight(true));
             if (_logs.Count == 0)
             {
-                EditorGUILayout.LabelField(L("暂无日志。执行加载、导入或离线重建后会显示记录。", "No logs yet. Load, import, or rebuild to see activity."), EditorStyles.miniLabel);
+                EditorGUILayout.LabelField(L("导入和重建记录会显示在这里。", "Import and rebuild messages will appear here."), EditorStyles.wordWrappedMiniLabel);
             }
             else
             {
@@ -1195,9 +1308,9 @@ namespace FigmaUiImporter.Editor
             }
         }
 
-        private void ImportFromPluginPackage()
+        private void ImportFromPluginPackage(string pickedPackage = null)
         {
-            string pickedPackage = EditorUtility.OpenFilePanel(L("选择 Figma 插件导出包", "Select Figma Plugin Package"), string.Empty, "json");
+            if (pickedPackage == null) pickedPackage = EditorUtility.OpenFilePanel(L("选择 Figma 设计包或旧版导出包", "Select Figma Plugin Package"), string.Empty, "json");
             if (string.IsNullOrEmpty(pickedPackage))
             {
                 return;
@@ -1230,6 +1343,7 @@ namespace FigmaUiImporter.Editor
             try
             {
                 FigmaImportSettings settings = previewSettings;
+                if (!settings.FontMapping) settings.FontMapping = _fontMapping = FigmaFontMappingService.GetOrCreateGlobalMapping();
                 ImmediateProgress progress = new ImmediateProgress(OnProgress);
                 string manifestPath = packageImporter.ImportPackage(pickedPackage, settings, progress);
 
@@ -1471,6 +1585,10 @@ namespace FigmaUiImporter.Editor
                 packageInfo.LayerCount,
                 outputFolder);
 
+            message += "\n" + F("目标 Canvas  {0}", "Target Canvas  {0}",
+                settings.TargetCanvas ? settings.TargetCanvas.name : L("自动选择或创建", "Select or create automatically"));
+            if (settings.OverwriteExisting)
+                message += "\n" + L("已允许覆盖同名目标，请确认输出路径。", "Overwrite is enabled. Check the destination.");
             if (settings.SavePrefab)
             {
                 message += "\n" + F("Prefab 目录：{0}", "Prefab folder: {0}", settings.PrefabFolder);
@@ -1572,6 +1690,8 @@ namespace FigmaUiImporter.Editor
             {
                 case FigmaTextImportMode.Image:
                     return L("图片", "Image");
+                case FigmaTextImportMode.Verified:
+                    return L("已验证字体", "Verified");
                 case FigmaTextImportMode.TextMeshPro:
                     return "TextMeshPro";
                 default:
@@ -1614,7 +1734,7 @@ namespace FigmaUiImporter.Editor
             return EditorUtility.DisplayDialog(L("切图数量较多", "Many Slices"), message, L("继续导入", "Continue"), L("取消", "Cancel"));
         }
 
-        private FigmaImportSettings BuildSettings(string fileKey)
+        private FigmaImportSettings BuildSettings(string fileKey, bool createMapping = true)
         {
             FigmaImportSettings settings = new FigmaImportSettings();
             settings.FileKey = fileKey;
@@ -1624,7 +1744,7 @@ namespace FigmaUiImporter.Editor
             settings.SliceMode = _sliceMode;
             settings.ContainerSliceStrategy = _containerSliceStrategy;
             settings.TextImportMode = _textImportMode;
-            settings.FontMapping = FigmaFontMappingService.GetOrCreateGlobalMapping();
+            settings.FontMapping = createMapping ? FigmaFontMappingService.GetOrCreateGlobalMapping() : _fontMapping;
             _fontMapping = settings.FontMapping;
             settings.ImageScale = _imageScale;
             settings.BackgroundBlurMode = _backgroundBlurMode;
@@ -1642,7 +1762,7 @@ namespace FigmaUiImporter.Editor
 
         private FigmaImportSettings BuildOfflineSettings()
         {
-            FigmaImportSettings settings = BuildSettings(FigmaPathUtility.ExtractFileKey(_fileInput));
+            FigmaImportSettings settings = BuildSettings(FigmaPathUtility.ExtractFileKey(_fileInput), false);
             settings.AccessToken = string.Empty;
             return settings;
         }

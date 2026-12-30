@@ -18,6 +18,7 @@ namespace FigmaUiImporter.Editor
         private readonly Rect _rootBounds;
         private readonly TextureData _reference;
         private readonly Vector2 _pixelScale;
+        private readonly FigmaPreviewAssets _preview;
 
         public FigmaLayerGeometryResolver(
             FigmaImportSettings settings,
@@ -25,11 +26,12 @@ namespace FigmaUiImporter.Editor
             string referenceAssetPath)
         {
             _rootBounds = selectedRoot != null ? selectedRoot.AbsoluteBounds : new Rect();
+            _preview = settings?.Preview;
             _pixelScale = GetFallbackPixelScale(settings);
 
             if (!string.IsNullOrEmpty(referenceAssetPath))
             {
-                _reference = TextureData.Load(referenceAssetPath);
+                _reference = TextureData.Load(referenceAssetPath, _preview);
                 if (_reference != null && _rootBounds.width > 0.01f && _rootBounds.height > 0.01f)
                 {
                     _pixelScale = new Vector2(
@@ -55,7 +57,7 @@ namespace FigmaUiImporter.Editor
                 return;
             }
 
-            using (TextureData layerTexture = TextureData.Load(layer.AssetPath))
+            using (TextureData layerTexture = TextureData.Load(layer.AssetPath, _preview))
             {
                 if (layerTexture == null)
                 {
@@ -567,16 +569,16 @@ namespace FigmaUiImporter.Editor
             public int Width { get; private set; }
             public int Height { get; private set; }
 
-            public static TextureData Load(string assetPath)
+            public static TextureData Load(string assetPath, FigmaPreviewAssets preview)
             {
                 string fullPath = FigmaPathUtility.ToFullPath(assetPath);
-                if (!File.Exists(fullPath))
+                if (preview == null && !File.Exists(fullPath))
                 {
                     return null;
                 }
 
                 Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                if (!texture.LoadImage(File.ReadAllBytes(fullPath)))
+                if (!texture.LoadImage(preview == null ? File.ReadAllBytes(fullPath) : preview.Bytes(assetPath)))
                 {
                     UnityEngine.Object.DestroyImmediate(texture);
                     return null;

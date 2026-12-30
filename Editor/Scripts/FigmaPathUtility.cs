@@ -68,12 +68,24 @@ namespace FigmaUiImporter.Editor
                 SafeFileName(nodeId));
         }
 
-        public static string BuildPrefabAssetPath(string prefabFolder, string nodeName, string nodeId)
+        /// <summary>预检与场景搭建共用同一个名称，避免覆盖时匹配到不同对象。</summary>
+        public static string BuildSceneRootName(string nodeName, string nodeId)
+        {
+            return "FigmaImport_" + SafeObjectName(nodeName) + "_" + SafeFileName(nodeId);
+        }
+
+        /// <summary>新建的纯 Prefab 使用简短页面名。保留旧路径与场景根命名，避免改变已有绑定。</summary>
+        public static string BuildPrefabAssetPath(string prefabFolder, string nodeName, string nodeId, bool prefabOnly = false)
         {
             string safeName = SafeFileName(SafeObjectName(nodeName));
             string safeId = SafeFileName(nodeId);
             string fileName = "FigmaImport_" + safeName + "_" + safeId + ".prefab";
-            return CombineAssetPath(NormalizeAssetFolder(prefabFolder), fileName);
+            string folder = NormalizeAssetFolder(prefabFolder);
+            string legacy = CombineAssetPath(folder, fileName);
+            if (!prefabOnly || File.Exists(legacy) || File.Exists(legacy + ".meta")) return legacy;
+            if (safeName.Length > 24)
+                safeName = safeName.Substring(0, char.IsHighSurrogate(safeName[23]) ? 23 : 24);
+            return CombineAssetPath(folder, "UI_" + safeName + "_" + safeId + ".prefab");
         }
 
         public static string CombineAssetPath(params string[] parts)
